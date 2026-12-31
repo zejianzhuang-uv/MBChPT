@@ -1,21 +1,21 @@
 # MBChPT
 
-SU(3) 手征微扰论中介子–重子散射 $MB\to MB$ 的 Mathematica 包：从拉氏量推导费曼规则、顶点因子和分波振幅。
+A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral perturbation theory. It goes from the chiral Lagrangian to the Feynman rules, the vertex factors, and the partial-wave amplitudes.
 
-- 第 1–6 节：**从原始拉氏量到 $2\to2$ 散射所需的拉氏量**（推导见 `Lagrangian/MB_Lag.nb`，程序见 `Kernel/Lagrangian/`）
-- 第 7–11 节：**用法**
+- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Lagrangian/MB_Lag.nb`, code in `Kernel/Lagrangian/`)
+- Sections 7–11: **how to use the package**
 
-## 1. 原始拉氏量
+## 1. Original Lagrangian
 
-采用 Lu 等人的形式 [1]。$\langle\cdots\rangle$ 是味空间的迹，$[A,B]_\pm$ 中 $D$ 对应反对易子 $\{\,,\}$，$F$ 对应对易子 $[\,,]$。
+We use the form given by Lu et al. [1]. Here $\langle\cdots\rangle$ is the flavor trace. In $[A,B]_\pm$, $D$ goes with the anticommutator $\{\,,\}$ and $F$ with the commutator $[\,,]$.
 
-**领头阶（LO）**
+**Leading order (LO)**
 
 $$
 \mathcal L^{(1)}=\langle\bar B(i\gamma^\mu D_\mu-m_0)B\rangle+\frac{D/F}{2}\langle\bar B\gamma^\mu\gamma_5[u_\mu,B]_\pm\rangle
 $$
 
-**次领头阶（NLO）**，与散射有关的 14 项
+**Next-to-leading order (NLO)**, the 14 terms relevant to scattering
 
 $$
 \begin{aligned}
@@ -29,13 +29,13 @@ $$
 \end{aligned}
 $$
 
-其中 $\sigma_{\mu\nu}=\frac i2[\gamma_\mu,\gamma_\nu]$。$D_\nu B$ 是作用在 $B$ 上的协变导数，$\bar B\overleftarrow D_\nu$ 是作用在 $\bar B$ 上的协变导数：
+with $\sigma_{\mu\nu}=\frac i2[\gamma_\mu,\gamma_\nu]$. $D_\nu B$ is the covariant derivative acting on $B$, and $\bar B\overleftarrow D_\nu$ is the covariant derivative acting on $\bar B$:
 
 $$
 D_\nu B=\partial_\nu B+[\Gamma_\nu,B],\qquad \bar B\overleftarrow D_\nu=\partial_\nu\bar B+[\Gamma_\nu,\bar B]
 $$
 
-**基本量**
+**Building blocks**
 
 $$
 u=\exp\left(\frac{i\phi}{\sqrt2 f}\right),\quad
@@ -44,15 +44,15 @@ u_\mu=i\left(u^\dagger\partial_\mu u-u\,\partial_\mu u^\dagger\right),\quad
 \chi_+=u^\dagger\chi u^\dagger+u\chi u
 $$
 
-$\chi=\mathrm{diag}(m_\pi^2,\,m_\pi^2,\,2m_K^2-m_\pi^2)$。介子矩阵
+with $\chi=\mathrm{diag}(m_\pi^2,\,m_\pi^2,\,2m_K^2-m_\pi^2)$. The meson matrix is
 
 $$
 \phi=\begin{pmatrix}\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&\pi^+&K^+\\ \pi^-&-\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&K^0\\ K^-&\bar K^0&-\frac{2}{\sqrt6}\eta\end{pmatrix}
 $$
 
-它不含整体的 $\sqrt2$，即 $\phi_{\text{文献 [1]}}=\sqrt2\,\phi_{\text{本包}}$。重子矩阵与文献 [1] 相同，见 `Models/particle.fr`。
+It does not contain the overall factor $\sqrt2$ of Ref. [1]: $\phi_{\text{Ref. [1]}}=\sqrt2\,\phi_{\text{here}}$. The baryon matrix is the same as in Ref. [1]; see `Models/particle.fr`.
 
-## 2. 按介子场展开
+## 2. Expansion in meson fields
 
 $$
 u_\mu=-\frac{\sqrt2}{f}\partial_\mu\phi+O(\phi^3),\qquad
@@ -60,49 +60,49 @@ u_\mu=-\frac{\sqrt2}{f}\partial_\mu\phi+O(\phi^3),\qquad
 \chi_+=2\chi-\frac{1}{2f^2}\{\phi,\{\phi,\chi\}\}+O(\phi^4)
 $$
 
-每个介子场带一个 $1/f$。树图的 $MB\to MB$ 有两个外部介子，因此：
+Each meson field comes with a factor $1/f$. An $MB\to MB$ tree diagram has two external mesons, so:
 
-- **接触项**（WT 和全部 NLO）只需要拉氏量中恰好含两个 $\phi$ 的部分，即 $1/f^2$；
-- **Born 图**由两个三点顶点 $BB\phi$ 组成，每个顶点只需要 $1/f$ 的部分。
+- the **contact terms** (WT and all NLO terms) need only the part of the Lagrangian with exactly two $\phi$, of order $1/f^2$;
+- the **Born diagrams** consist of two three-point vertices $BB\phi$, and each vertex needs only the part of order $1/f$.
 
-程序中由 `ChiralOrder[L, n]` 取出 $1/f^n$ 的部分。
+In the code, `ChiralOrder[L, n]` extracts the part of order $1/f^n$.
 
-| 量 | 最低含几个 $\phi$ |
+| Quantity | Minimum number of $\phi$ |
 |---|---|
 | $u_\mu$ | 1 |
 | $\Gamma_\mu$ | 2 |
-| $\chi_+$ 中与 $\phi$ 有关的部分 | 2 |
+| $\phi$-dependent part of $\chi_+$ | 2 |
 
-## 3. 协变导数：什么时候 $D_\mu\to\partial_\mu$
+## 3. Covariant derivative: when does $D_\mu$ reduce to $\partial_\mu$?
 
-$D_\mu=\partial_\mu+[\Gamma_\mu,\ ]$ 的第二项至少带**两个** $\phi$。能否丢掉它，取决于同一项里其他因子已经带了几个 $\phi$。
+The second part of $D_\mu=\partial_\mu+[\Gamma_\mu,\ ]$ contains at least **two** $\phi$. Whether it can be dropped depends on how many $\phi$ the other factors of the same term already contain.
 
-### NLO 的 $b_5$–$b_8$：可以，$D_\nu\to\partial_\nu$
+### NLO terms $b_5$–$b_8$: yes, $D_\nu\to\partial_\nu$
 
-这四项都已含有 $u^\mu u^\nu$，每个 $u$ 至少提供一个 $\phi$，两个外部介子已经用完：
+These four terms already contain $u^\mu u^\nu$. Each $u$ provides at least one $\phi$, so the two external mesons are already used up:
 
 $$
-\underbrace{u^\mu u^\nu}_{\ge2\text{ 个 }\phi}\;\underbrace{\partial_\nu B}_{0\text{ 个 }\phi}\;\sim\;\frac1{f^2}\ \ \text{（保留）},\qquad
-\underbrace{u^\mu u^\nu}_{\ge2\text{ 个 }\phi}\;\underbrace{[\Gamma_\nu,B]}_{\ge2\text{ 个 }\phi}\;\sim\;\frac1{f^4}\ \ \text{（四个介子，丢掉）}
+\underbrace{u^\mu u^\nu}_{\ge2\ \phi}\;\underbrace{\partial_\nu B}_{0\ \phi}\;\sim\;\frac1{f^2}\ \ \text{(kept)},\qquad
+\underbrace{u^\mu u^\nu}_{\ge2\ \phi}\;\underbrace{[\Gamma_\nu,B]}_{\ge2\ \phi}\;\sim\;\frac1{f^4}\ \ \text{(four mesons, dropped)}
 $$
 
-所以对 $2\to2$ 树图
+For $2\to2$ tree diagrams we can therefore replace
 
 $$
 \boxed{\,D_\nu B\to\partial_\nu B,\qquad \bar B\overleftarrow D_\nu\to\partial_\nu\bar B\,}
 $$
 
-这不是近似：在 $1/f^2$ 阶它是严格的，丢掉的项只出现在含四个或更多介子的顶点中。
+This is not an approximation. It is exact at order $1/f^2$: the dropped terms appear only in vertices with four or more mesons.
 
-### LO 的动能项：不可以
+### LO kinetic term: no
 
-$\langle\bar Bi\gamma^\mu D_\mu B\rangle$ 里没有别的介子场，两个 $\phi$ 只能来自 $\Gamma_\mu$。这一项就是 Weinberg–Tomozawa 相互作用，若把 $D_\mu$ 换成 $\partial_\mu$，它就消失了。
+$\langle\bar Bi\gamma^\mu D_\mu B\rangle$ contains no other meson field, so the two $\phi$ can come only from $\Gamma_\mu$. This part is the Weinberg–Tomozawa interaction, and it would be lost if $D_\mu$ were replaced by $\partial_\mu$.
 
-其余各项（$D/F$、$b_0$、$b_D$、$b_F$、$b_1$–$b_4$、$c_1$–$c_3$）不含协变导数，没有这个问题。
+The other interaction terms ($D/F$, $b_0$, $b_D$, $b_F$, $b_1$–$b_4$, $c_1$–$c_3$) contain no covariant derivative, so the question does not arise.
 
-`Tests/Lagrangian.wlt` 用完整的 $D_\nu$ 重算了 $b_5$–$b_8$，验证它与 $\partial_\nu$ 的差在 $1/f^3$ 及以下为零。
+`Tests/Lagrangian.wlt` recalculates $b_5$–$b_8$ with the full $D_\nu$ and verifies that the difference from $\partial_\nu$ vanishes up to order $1/f^3$.
 
-## 4. 用于 $2\to2$ 散射的拉氏量
+## 4. Lagrangian for $2\to2$ scattering
 
 **WT**
 
@@ -110,13 +110,13 @@ $$
 \mathcal L_{WT}=\frac{i}{4f^2}\langle\bar B\gamma^\mu[[\phi,\partial_\mu\phi],B]\rangle
 $$
 
-**Born 顶点**（$BB\phi$）
+**Born vertices** ($BB\phi$)
 
 $$
 \mathcal L_{D/F}=-\frac{D/F}{\sqrt2 f}\langle\bar B\gamma^\mu\gamma_5[\partial_\mu\phi,B]_\pm\rangle
 $$
 
-**NLO 接触项**：把 $\chi_+\to-\frac1{2f^2}\{\phi,\{\phi,\chi\}\}$，$u_\mu\to-\frac{\sqrt2}{f}\partial_\mu\phi$，$D_\nu\to\partial_\nu$ 代入，得
+**NLO contact terms.** Substituting $\chi_+\to-\frac1{2f^2}\{\phi,\{\phi,\chi\}\}$, $u_\mu\to-\frac{\sqrt2}{f}\partial_\mu\phi$, and $D_\nu\to\partial_\nu$ gives
 
 $$
 \begin{aligned}
@@ -131,64 +131,64 @@ $$
 \end{aligned}
 $$
 
-$\chi_+$ 中的常数项 $2\chi$ 不含介子，只给出重子的质量劈裂。计算中直接使用物理质量，所以它不出现在上面。
+The constant part $2\chi$ of $\chi_+$ contains no mesons and only splits the baryon masses. We use the physical masses, so it does not appear above.
 
-## 5. 导出到 FeynRules
+## 5. Export to FeynRules
 
-`MB_Lag.nb` 把上面的拉氏量写成函数，存入 `Lagrangian/MB_LO_FR.wl` 和 `Lagrangian/MB_NLO_FR.wl`：
+`MB_Lag.nb` writes these Lagrangians as functions to `Lagrangian/MB_LO_FR.wl` and `Lagrangian/MB_NLO_FR.wl`:
 
-| 拉氏量 | 函数 | 省略的因子 |
+| Lagrangian | Function | Factor left out |
 |---|---|---|
 | WT | `LMBWTFeynRule[Bbar, B, φ]` | $1/f^2$ |
-| $D$、$F$ | `LMBDFeynRule`、`LMBFFeynRule` | 每个顶点 $1/f$ |
+| $D$, $F$ | `LMBDFeynRule`, `LMBFFeynRule` | $1/f$ per vertex |
 | $b_0,b_D,b_F$ | `LMBb0DFFeynRule[Bbar, B, φ, χ]` | $1/f^2$ |
-| $b_1$–$b_8$、$c_1$–$c_3$ | `LMBb1FeynRule`、…、`LMBc3FeynRule` | $1/f^2$ |
+| $b_1$–$b_8$, $c_1$–$c_3$ | `LMBb1FeynRule`, ..., `LMBc3FeynRule` | $1/f^2$ |
 
-**函数中不含 $f$**，其他数值系数都保留（例如 WT 的 $1/4$）。每个 $MB\to MB$ 树图振幅最后统一乘 $1/f^2$，或对不同介子取 $1/(f_1f_2)$。
+**The functions do not contain $f$.** All other numerical factors are kept (for example, the $1/4$ of WT). At the end, multiply every $MB\to MB$ tree amplitude by $1/f^2$, or by $1/(f_1f_2)$ if the mesons have different decay constants.
 
-## 6. 关于 $D/F$ 项的符号
+## 6. Sign of the $D/F$ term
 
-本包按文献 [1] 取 $+\frac{D/F}2$。如果从 Krause [2] 的原始形式 $\bar Bi\gamma_5\gamma^\mu[\Delta_\mu,B]_\pm$ 出发，交换 $\gamma_5$ 和 $\gamma^\mu$ 会得到 $-\frac{D/F}2$（见 `note3`）。两者相差 $(D,F)\to(-D,-F)$。Born 图是 $D$、$F$ 的二次式，所以 $MB\to MB$ 的结果与这个符号无关。
+This package uses $+\frac{D/F}2$, as in Ref. [1]. Starting from the original form of Krause [2], $\bar Bi\gamma_5\gamma^\mu[\Delta_\mu,B]_\pm$, and interchanging $\gamma_5$ and $\gamma^\mu$ gives $-\frac{D/F}2$ instead. The two differ by $(D,F)\to(-D,-F)$. The Born diagrams are quadratic in $D$ and $F$, so the $MB\to MB$ results do not depend on this sign.
 
-## 7. 步骤总览
+## 7. Overview of the steps
 
-| 步骤 | 打开的文件 | 用到的软件 | 产生的文件 |
+| Step | Open this file | Software | Output |
 |---|---|---|---|
-| 1. 推导拉氏量 | `Lagrangian/MB_Lag.nb` | 只用 Mathematica | `Lagrangian/MB_LO_FR.wl`、`MB_NLO_FR.wl` |
-| 2. 费曼规则 | `Models/Models.nb` | FeynRules | `Models/WT`、`Born`、`b0DF`、`b14`、`b58`、`c13` |
-| 3. 顶点因子 | `Notebooks/VertexFactor/*.nb` | FeynArts + FeynCalc | – |
-| 4. 分波和势 | `Notebooks/PartialWave/*.nb` | FeynArts + FeynCalc | – |
+| 1. Derive the Lagrangian | `Lagrangian/MB_Lag.nb` | Mathematica only | `Lagrangian/MB_LO_FR.wl`, `MB_NLO_FR.wl` |
+| 2. Feynman rules | `Models/Models.nb` | FeynRules | `Models/WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
+| 3. Vertex factors | `Notebooks/VertexFactor/*.nb` | FeynArts + FeynCalc | – |
+| 4. Partial waves and potential | `Notebooks/PartialWave/*.nb` | FeynArts + FeynCalc | – |
 
-第 1、2 步的结果已经保存在包里。**拉氏量不变时，直接从第 3 步开始。** 改了拉氏量，才需要从第 1 步依次重做。
+The results of steps 1 and 2 are included in the package. **If the Lagrangian does not change, start with step 3.** Repeat the steps from the beginning only after changing the Lagrangian.
 
-目前分波的 notebook 有 WT 和 Born，NLO 的还没有做。
+So far, there are partial-wave notebooks for WT and Born, but not yet for the NLO terms.
 
-### 一步一个内核
+### One step, one kernel
 
-FeynRules、FeynCalc 和推导拉氏量的程序有同名的函数，不能放在同一个内核里。所以：
+FeynRules, FeynCalc, and the code that derives the Lagrangian define functions with the same names, so they cannot be loaded into the same kernel. Therefore:
 
-1. 按顺序做，一次只运行一个 notebook；
-2. 做完一步就退出内核（菜单 Evaluation → Quit Kernel，或运行 `Quit[]`），再打开下一个。
+1. follow the order above and run one notebook at a time;
+2. after each step, quit the kernel (menu Evaluation → Quit Kernel, or `Quit[]`) before opening the next notebook.
 
-第 3、4 步用的是同一套软件，可以在同一个内核里做。如果装错了组合，包会提示并停止。
+Steps 3 and 4 use the same software and can share a kernel. If conflicting packages are loaded, the package prints a message and stops.
 
-### 需要的软件
+### Required software
 
-- FeynCalc（包括 FeynArts）：第 3、4 步。加载 `MBChPT` 时会自动加载，不必自己写 `$LoadAddOns`。
-- FeynRules：只有第 2 步需要。官方版本有一个错误，会把 `c13` 模型中的同一个结构列两遍，使振幅变成 2 倍（[FeynRules issue #9](https://github.com/FeynRules/FeynRules/issues/9)）。重新生成模型前，要先在安装的 FeynRules 中改正它。若模型里有重复的结构，本包会报 `MBDiagrams::dup` 并停止。
+- FeynCalc with FeynArts, for steps 3 and 4. `MBChPT` loads both automatically; there is no need to set `$LoadAddOns`.
+- FeynRules, for step 2 only. The official version has a bug: it lists the same structure twice in the `c13` model, which makes the amplitude too large by a factor of 2 ([FeynRules issue #9](https://github.com/FeynRules/FeynRules/issues/9)). Fix the installed FeynRules before generating the models again. If a model contains a repeated structure, this package reports `MBDiagrams::dup` and stops.
 
-## 8. 加载
+## 8. Loading the package
 
-在 `Notebooks/` 的子文件夹里的 notebook 中：
+In a notebook inside a subfolder of `Notebooks/`:
 
 ```mathematica
 PacletDirectoryLoad[NotebookDirectory[] <> "../.."];
 Needs["MBChPT`"]
 ```
 
-在别处使用时，把第一行换成包的完整路径。推导拉氏量的部分是单独的，用 ``Needs["MBChPT`Lagrangian`"]`` 加载。
+Anywhere else, replace the path in the first line with the full path of the package. The derivation of the Lagrangian is a separate part, loaded with ``Needs["MBChPT`Lagrangian`"]``.
 
-粒子用 FeynArts 的场表示：
+Particles are denoted by FeynArts fields:
 
 | `S[1]` | `S[2]` | `S[3]` | `S[4]` | `S[5]` | `-S[1]` | `-S[3]` | `-S[4]` |
 |---|---|---|---|---|---|---|---|
@@ -198,49 +198,49 @@ Needs["MBChPT`"]
 |---|---|---|---|---|---|---|---|
 | $p$ | $n$ | $\Lambda$ | $\Sigma^+$ | $\Sigma^0$ | $\Sigma^-$ | $\Xi^0$ | $\Xi^-$ |
 
-过程写成 `{介子 k1, 重子 p1} -> {介子 k2, 重子 p2}`。
+A process is written as `{meson k1, baryon p1} -> {meson k2, baryon p2}`.
 
-## 9. 顶点因子
+## 9. Vertex factors
 
-振幅 = $\frac1{f_1f_2}\times$ 顶点因子 $C$ $\times$ 结构 $S$。$C$ 含味道系数和低能常数，$S$ 含能量和自旋。程序对每个过程都检查这个等式。
+Amplitude = $\frac1{f_1f_2}\times$ vertex factor $C$ $\times$ structure $S$. $C$ contains the flavor coefficients and the low-energy constants, and $S$ contains the energy and spin dependence. The code checks this equation for every process.
 
 ```mathematica
-(* 一个过程：K- p -> pi0 Lambda *)
+(* one process: K- p -> pi0 Lambda *)
 MBAmplitude["WT", {-S[3], F[1]} -> {S[2], F[3]}]
 MBVertexFactor["WT", {-S[3], F[1]} -> {S[2], F[3]}]
 MBStructure["WT"]
 ```
 
 ```mathematica
-(* 所有 S = -1, Q = 0 的道 *)
+(* all channels with S = -1, Q = 0 *)
 MBChannel[-1, 0]
 MBChannelMass[-1, 0]
 MBVertexFactor["WT", MBChannel[-1, 0]] // MatrixForm
 ```
 
 ```mathematica
-(* 同位旋基：S = -1, Q = 0, I = 0 *)
+(* isospin basis: S = -1, Q = 0, I = 0 *)
 MBIsospinChannel[-1, 0, 0]
 MBToIsospin[MBVertexFactor["WT", MBChannel[-1, 0, 0]], -1, 0, 0] // MatrixForm
 ```
 
-模型名是 `"WT"`、`"Born"`、`"b0DF"`、`"b14"`、`"b58"`、`"c13"`。其中两个的输出不同：
+The models are `"WT"`, `"Born"`, `"b0DF"`, `"b14"`, `"b58"`, and `"c13"`. Two of them return a different form:
 
-- `"Born"` 给出 `<|"s" -> <|重子 -> 矩阵|>, "u" -> <|重子 -> 矩阵|>|>`，按道和交换的重子分开；
-- `"b58"` 给出四个矩阵，对应四个结构。
+- `"Born"` returns `<|"s" -> <|baryon -> matrix|>, "u" -> <|baryon -> matrix|>|>`, separated by channel and exchanged baryon;
+- `"b58"` returns four matrices, one for each of its four structures.
 
-## 10. 分波和势
+## 10. Partial waves and potential
 
 $$
 V_{ij}(W)=-\frac{1}{f_if_j}\,C_{ij}\,F(W;m_i,M_i;m_j,M_j)
 $$
 
-`MBPartialWave[模型, l, ±1]` 给出 $F$，第三个参数 `1` 表示 $J=l+\frac12$，`-1` 表示 $J=l-\frac12$。
+`MBPartialWave[model, l, ±1]` gives $F$. The third argument is `1` for $J=l+\frac12$ and `-1` for $J=l-\frac12$.
 
 ```mathematica
-FWT = MBPartialWave["WT", 0, 1]       (* S 波 *)
-MBPartialWave["WT", 1, -1]            (* P 波, J = 1/2 *)
-FBorn = MBPartialWave["Born", 0, 1]   (* M 是交换重子的质量 *)
+FWT = MBPartialWave["WT", 0, 1]       (* S wave *)
+MBPartialWave["WT", 1, -1]            (* P wave, J = 1/2 *)
+FBorn = MBPartialWave["Born", 0, 1]   (* M is the mass of the exchanged baryon *)
 ```
 
 ```mathematica
@@ -251,9 +251,9 @@ VWT /. MBMassPDG /. W -> 1450.
 VBorn /. MBMassPDG /. {Dp -> 0.8, Fp -> 0.46, W -> 1450.}
 ```
 
-`MBPotential` 对 Born 会自动把 s、u 道和所有交换的重子加起来。**结果不含 $1/(f_if_j)$**，需要自己乘。
+For Born, `MBPotential` adds the s and u channels and all exchanged baryons. **The result does not include $1/(f_if_j)$**; multiply by it yourself.
 
-同位旋基用同样的方法。`MBMassPDG` 只有各电荷态的质量，所以多重态的平均质量要从粒子表算出（第 3 列是质量，第 7 列是多重态的质量符号）：
+The isospin basis works in the same way. `MBMassPDG` contains only the masses of the charge states, so the average mass of each multiplet is calculated from the particle tables (column 3 is the mass, column 7 the mass symbol of the multiplet):
 
 ```mathematica
 VI0 = MBPotential[FWT, MBToIsospin[MBVertexFactor["WT", MBChannel[-1, 0, 0]], -1, 0, 0], MBIsospinChannel[-1, 0, 0]];
@@ -261,40 +261,40 @@ average = #[[1, 7]] -> Mean[#[[All, 3]]] & /@ GatherBy[Join[MBMesons, MBBaryons]
 VI0 /. average /. W -> 1450.
 ```
 
-### 分步推导
+### Step by step
 
-`MBPartialWave` 一步给出结果。要看中间过程，用 `//` 把每一步连起来：
+`MBPartialWave` gives the result in one go. To see the intermediate expressions, chain the steps with `//`:
 
 ```mathematica
 MBStructure["WT"] // MBSandwich // MBSpinParts // MBOnShell // MBTotalEnergy // MBProject[0, 1]
 ```
 
-| 函数 | 作用 |
+| Function | What it does |
 |---|---|
-| `MBDiracEquation` | 可选：先用狄拉克方程化简，$u$ 道的中间式子会短很多 |
-| `MBSandwich` | 矩阵乘法 $\bar u(p_2)\,S\,u(p_1)$ |
-| `MBSpinParts` | 读出 $f_1$、$f_2$：$f_1+f_2\,(\sigma\cdot\hat p_2)(\sigma\cdot\hat p_1)$ |
+| `MBDiracEquation` | optional: simplifies with the Dirac equation first, which makes the intermediate $u$-channel expressions much shorter |
+| `MBSandwich` | matrix product $\bar u(p_2)\,S\,u(p_1)$ |
+| `MBSpinParts` | reads off $f_1$ and $f_2$ in $f_1+f_2\,(\sigma\cdot\hat p_2)(\sigma\cdot\hat p_1)$ |
 | `MBOnShell` | $q^2=E^2-M^2=(E+M)(E-M)$ |
 | `MBTotalEnergy` | $\omega=W-E$ |
 | `MBProject[l, ±1]` | $\frac12\int_{-1}^1dx\,[f_1P_l(x)+f_2P_{l\pm1}(x)]$ |
 
-Born 的 $u$ 道含 `MBL[l, M]` $=\frac12\int_{-1}^1dx\,\frac{P_l(x)}{u-M^2}$，用 `/. MBLExplicit` 写成对数。
+The Born $u$ channel contains `MBL[l, M]` $=\frac12\int_{-1}^1dx\,\frac{P_l(x)}{u-M^2}$. Use `/. MBLExplicit` to write it as a logarithm.
 
-## 11. 测试和注意事项
+## 11. Tests and notes
 
-每次改动包以后，在新内核中运行测试，一个文件一个内核：
+After changing the package, run the tests in fresh kernels, one file per kernel:
 
 ```mathematica
-TestReport["<路径>/MBChPT/Tests/PartialWave.wlt"]
+TestReport["<path>/MBChPT/Tests/PartialWave.wlt"]
 ```
 
-测试文件有 `Lagrangian.wlt`、`Channels.wlt`、`VertexFactor_1.wlt`、`VertexFactor_2.wlt`、`PartialWave.wlt`。
+The test files are `Lagrangian.wlt`, `Channels.wlt`, `VertexFactor_1.wlt`, `VertexFactor_2.wlt`, and `PartialWave.wlt`. `Lagrangian.wlt` needs its own kernel because it loads a different part of the package. `Channels.wlt` and the two `VertexFactor` files compare with older results in `../FeynRule`, which is not part of this package; without that folder they cannot run.
 
-- 不要给 `s1`、`s2` 赋值：它们是 FeynArts 模型文件里的自旋指标，赋值后 Born 会出错。
-- 不要给 `W`、`x`、`M`、`m1`、`E1` 等包里的符号赋值，代入数值时用替换规则 `/.`。
-- 更新包以后，先退出内核再重新加载。
+- Do not assign values to `s1` or `s2`. They are spin indices in the FeynArts model files, and Born fails if they have values.
+- Do not assign values to package symbols such as `W`, `x`, `M`, `m1`, or `E1`. Use replacement rules (`/.`) to insert numbers.
+- After updating the package, quit the kernel and load the package again.
 
-## 参考文献
+## References
 
 1. J.-X. Lu, L.-S. Geng, X.-L. Ren, M.-L. Du, Phys. Rev. D **99**, 054024 (2019), arXiv:1812.03799
 2. A. Krause, Helv. Phys. Acta **63**, 3 (1990)
