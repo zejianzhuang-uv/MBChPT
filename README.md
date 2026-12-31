@@ -161,7 +161,7 @@ This package uses $+\frac{D/F}2$, as in Ref. [1]. Starting from the original for
 
 The results of steps 1 and 2 are included in the package. **If the Lagrangian does not change, start with step 3.** Repeat the steps from the beginning only after changing the Lagrangian.
 
-So far, there are partial-wave notebooks for WT and Born, but not yet for the NLO terms.
+There is one partial-wave notebook for each of the six groups: WT, Born, `b0DF`, `b14`, `b58`, and `c13`.
 
 ### One step, one kernel
 
@@ -259,7 +259,7 @@ VWT /. MBMassPDG /. W -> 1450.
 VBorn /. MBMassPDG /. {Dp -> 0.8, Fp -> 0.46, W -> 1450.}
 ```
 
-For Born, `MBPotential` adds the s and u channels and all exchanged baryons. **The result does not include $1/(f_if_j)$**; multiply by it yourself.
+For Born, `MBPotential` adds the s and u channels and all exchanged baryons. For `b58`, `MBPartialWave` returns a list for the four structures, and `MBPotential` adds them. **The result does not include $1/(f_if_j)$**; multiply by it yourself.
 
 The isospin basis works in the same way. `MBMassPDG` contains only the masses of the charge states, so the average mass of each multiplet is calculated from the particle tables (column 3 is the mass, column 7 the mass symbol of the multiplet):
 
@@ -298,6 +298,7 @@ TestReport["<path>/MBChPT/Tests/PartialWave.wlt"]
 
 The test files are `Lagrangian.wlt`, `Channels.wlt`, `VertexFactor_1.wlt`, `VertexFactor_2.wlt`, and `PartialWave.wlt`. `Lagrangian.wlt` needs its own kernel because it loads a different part of the package. `Channels.wlt` and the two `VertexFactor` files compare with older results in `../FeynRule`, which is not part of this package; without that folder they cannot run.
 
+- Do not assign values to `S` or `F`. They are the FeynArts meson and baryon fields.
 - Do not assign values to `s1` or `s2`. They are spin indices in the FeynArts model files, and Born fails if they have values.
 - Do not assign values to package symbols such as `W`, `x`, `M`, `m1`, or `E1`. Use replacement rules (`/.`) to insert numbers.
 - After updating the package, quit the kernel and load the package again.
