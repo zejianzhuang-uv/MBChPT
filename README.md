@@ -144,7 +144,7 @@ The constant part $2\chi$ of $\chi_+$ contains no mesons and only splits the bar
 | $b_0,b_D,b_F$ | `LMBb0DFFeynRule[Bbar, B, φ, χ]` | $1/f^2$ |
 | $b_1$–$b_8$, $c_1$–$c_3$ | `LMBb1FeynRule`, ..., `LMBc3FeynRule` | $1/f^2$ |
 
-**The functions do not contain $f$.** All other numerical factors are kept (for example, the $1/4$ of WT). At the end, multiply every $MB\to MB$ tree amplitude by $1/f^2$, or by $1/(f_1f_2)$ if the mesons have different decay constants.
+**The functions do not contain $f$.** All other numerical factors are kept (for example, the $1/4$ of WT). At the end, multiply every $MB\to MB$ tree result by $-1/f^2$, or by $-1/(f_1f_2)$ if the mesons have different decay constants. The minus sign is our convention for the amplitude; see section 9.
 
 ## 6. Sign of the $D/F$ term
 
@@ -202,7 +202,15 @@ A process is written as `{meson k1, baryon p1} -> {meson k2, baryon p2}`.
 
 ## 9. Vertex factors
 
-Amplitude = $\frac1{f_1f_2}\times$ vertex factor $C$ $\times$ structure $S$. $C$ contains the flavor coefficients and the low-energy constants, and $S$ contains the energy and spin dependence. The code checks this equation for every process.
+Our convention for the amplitude is
+
+$$
+\text{Amp}_{ij}=-\frac{1}{f_if_j}\,C_{ij}\,S
+$$
+
+The vertex factor $C_{ij}$ contains the flavor coefficients and the low-energy constants, and the structure $S$ contains the energy and spin dependence. The minus sign comes from $V=-\mathcal M$, where $\mathcal M$ is the Feynman amplitude ($i\mathcal M$ = sum of the diagrams).
+
+`MBAmplitude` returns $C_{ij}\,S$, that is, $\mathcal M$ without $1/(f_if_j)$. **It does not contain the minus sign**, which is added in `MBPotential`. The code checks for every process that the FeynArts amplitude equals $C_{ij}\,S$.
 
 ```mathematica
 (* one process: K- p -> pi0 Lambda *)
