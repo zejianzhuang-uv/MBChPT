@@ -260,6 +260,12 @@ MBIsospinChannel[-1, 0, 0]
 MBToIsospin[MBVertexFactor["WT", MBChannel[-1, 0, 0]], -1, 0, 0] // MatrixForm
 ```
 
+The vertex factors can be written as Julia functions, one file for each model (`WT.jl`, `Born.jl`, `b0DF.jl`, `b14.jl`, `b58.jl`, `c13.jl`):
+
+```mathematica
+MBExportJulia["<folder>"]
+```
+
 The models are `"WT"`, `"Born"`, `"b0DF"`, `"b14"`, `"b58"`, and `"c13"`. Two of them return a different form:
 
 - `"Born"` returns `<|"s" -> <|baryon -> matrix|>, "u" -> <|baryon -> matrix|>|>`, separated by channel and exchanged baryon;
