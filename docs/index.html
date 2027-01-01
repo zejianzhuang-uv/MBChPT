@@ -254,7 +254,7 @@ window.MathJax = {
 
 <h2 id="quickstart">Quick start</h2>
 <p>The S-wave Weinberg–Tomozawa potential for all ten channels with strangeness −1 and charge 0, in a new notebook:</p>
-<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT&quot;];
 $LoadAddOns = {&quot;PartialWave&quot;};
 &lt;&lt;Amplitude`
 
@@ -271,10 +271,10 @@ VWT[[5, 5]] /. MBMassPDG /. W -&gt; 1450.   (* K- p -&gt; K- p *)</code></pre></
 
 <h2 id="load">Loading the parts</h2>
 <p>Every part is loaded like FeynRules: set the directory, then load the package. Vertex factors only:</p>
-<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT&quot;];
 &lt;&lt;Amplitude`</code></pre></div>
 <p>With partial waves and potentials, which are an add-on of <code>Amplitude</code>:</p>
-<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT&quot;];
 $LoadAddOns = {&quot;PartialWave&quot;};
 &lt;&lt;Amplitude`</code></pre></div>
 <p>FeynCalc and FeynArts are loaded automatically; do not add them to <code>$LoadAddOns</code>.</p>
@@ -353,11 +353,11 @@ VI /. average /. W -&gt; 1450.</code></pre></div>
 <p>In the notebook, <code>?MBPotential</code> shows the full description of a function, and <code>?MB*</code> lists them all.</p>
 
 <h2 id="lagrangian">Changing the Lagrangian</h2>
-<p>Only if you change the Lagrangian, repeat steps 1 and 2, each in its own kernel. Step 1, as in <code>Notebooks/Lagrangian/MB_Lag.nb</code>, writes <code>MB_LO_FR.wl</code> and <code>MB_NLO_FR.wl</code>:</p>
-<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$LagrangianPath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Lagrangian&quot;];
+<p>Only if you change the Lagrangian, repeat steps 1 and 2, each in its own kernel. Step 1, as in <code>Notebooks/1_Lagrangian/MB_Lag.nb</code>, writes <code>MB_LO_FR.wl</code> and <code>MB_NLO_FR.wl</code> into <code>Output/Lagrangian/</code>:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT&quot;];
 &lt;&lt;Lagrangian`</code></pre></div>
-<p>Step 2, as in <code>Notebooks/FeynRule/Models.nb</code>, generates the six FeynArts models and needs <a href="https://feynrules.irmp.ucl.ac.be/">FeynRules</a>:</p>
-<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$FeynRulePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/FeynRule&quot;];
+<p>Step 2, as in <code>Notebooks/2_FeynRule/Models.nb</code>, generates the six FeynArts models in <code>Models/</code> and needs <a href="https://feynrules.irmp.ucl.ac.be/">FeynRules</a>:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT&quot;];
 &lt;&lt;FeynRule`</code></pre></div>
 <div class="callout"><b>Fix FeynRules first.</b> The official version lists the same structure twice in the <code>c13</code> model, which makes the amplitude too large by a factor of 2 (<a href="https://github.com/FeynRules/FeynRules/issues/9">issue #9</a>). If a model contains a repeated structure, this package reports <code>MBDiagrams::dup</code> and stops.</div>
 <p>How the flavor sums and the spinor chain \(\bar B\cdot\Gamma\cdot B\) are exported is explained on a separate page: <a href="design.html">design of the export</a>.</p>

@@ -4,7 +4,7 @@
 
 A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral perturbation theory. It goes from the chiral Lagrangian to the Feynman rules, the vertex factors, and the partial-wave amplitudes.
 
-- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Notebooks/Lagrangian/MB_Lag.nb`, code in `Lagrangian/`)
+- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Notebooks/1_Lagrangian/MB_Lag.nb`)
 - Sections 7–11: **how to use the package**
 - Design of the export from the Lagrangian to FeynRules (flavor sums and the spinor chain $\bar B\cdot\Gamma\cdot B$): [web page](docs/design.html), PDF in [English](docs/FeynRules_export_design_en.pdf) and [Chinese](docs/FeynRules_export_design_zh.pdf)
 
@@ -53,7 +53,7 @@ $$
 \phi=\begin{pmatrix}\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&\pi^+&K^+\\ \pi^-&-\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&K^0\\ K^-&\bar K^0&-\frac{2}{\sqrt6}\eta\end{pmatrix}
 $$
 
-It does not contain the overall factor $\sqrt2$ of Ref. [1]: $\phi_{\text{Ref. [1]}}=\sqrt2\,\phi_{\text{here}}$. The baryon matrix is the same as in Ref. [1]; see `FeynRule/particle.fr`.
+It does not contain the overall factor $\sqrt2$ of Ref. [1]: $\phi_{\text{Ref. [1]}}=\sqrt2\,\phi_{\text{here}}$. The baryon matrix is the same as in Ref. [1]; see `Models/particle.fr`.
 
 ## 2. Expansion in meson fields
 
@@ -138,7 +138,7 @@ The constant part $2\chi$ of $\chi_+$ contains no mesons and only splits the bar
 
 ## 5. Export to FeynRules
 
-`MB_Lag.nb` writes these Lagrangians as functions to `Lagrangian/MB_LO_FR.wl` and `Lagrangian/MB_NLO_FR.wl`:
+`MB_Lag.nb` writes these Lagrangians as functions to `Output/Lagrangian/MB_LO_FR.wl` and `Output/Lagrangian/MB_NLO_FR.wl`:
 
 | Lagrangian | Function | Factor left out |
 |---|---|---|
@@ -155,14 +155,27 @@ This package uses $+\frac{D/F}2$, as in Ref. [1]. Starting from the original for
 
 ## 7. Overview of the steps
 
-The package has four parts. Each part has its own folder with its code; the notebooks are kept separately in `Notebooks/`.
+The folder is organized as follows:
 
-| Step | Part | Notebooks (in `Notebooks/`) | Software | Output |
+```
+MBChPT/
+├── Lagrangian.wl, FeynRule.wl, Amplitude.wl    the files that you load
+├── Kernel/       internal code
+├── Models/       particle.fr and the six FeynArts models
+├── Output/       files written by the package; do not edit them by hand
+├── Notebooks/    worked examples, numbered by step
+├── Tests/        tests
+└── docs/         web pages and PDFs
+```
+
+There are four steps:
+
+| Step | Load | Notebooks (in `Notebooks/`) | Software | Output |
 |---|---|---|---|---|
-| 1. Derive the Lagrangian | `Lagrangian/` | `Lagrangian/MB_Lag.nb` | Mathematica only | `Lagrangian/MB_LO_FR.wl`, `MB_NLO_FR.wl` |
-| 2. Feynman rules | `FeynRule/` | `FeynRule/Models.nb` | FeynRules | `FeynRule/WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
-| 3. Vertex factors | `Amplitude/` | `Amplitude/*.nb` | FeynArts + FeynCalc | – |
-| 4. Partial waves and potential | `PartialWave/` (add-on of `Amplitude`) | `PartialWave/*.nb` | FeynArts + FeynCalc | – |
+| 1. Derive the Lagrangian | `Lagrangian` | `1_Lagrangian/MB_Lag.nb` | Mathematica only | `Output/Lagrangian/` |
+| 2. Feynman rules | `FeynRule` | `2_FeynRule/Models.nb` | FeynRules | `Models/` |
+| 3. Vertex factors | `Amplitude` | `3_Amplitude/*.nb` | FeynArts + FeynCalc | `Output/VertexFactor/` |
+| 4. Partial waves and potential | `Amplitude` with the add-on `PartialWave` | `4_PartialWave/*.nb` | FeynArts + FeynCalc | – |
 
 The results of steps 1 and 2 are included in the package. **If the Lagrangian does not change, start with step 3.** Repeat the steps from the beginning only after changing the Lagrangian.
 
@@ -186,14 +199,14 @@ To install the package, copy the folder `MBChPT` to `$UserBaseDirectory/Applicat
 Then load one part in any notebook. Vertex factors (step 3):
 
 ```mathematica
-$AmplitudePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Amplitude"];
+SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT"];
 <<Amplitude`
 ```
 
 Partial waves (step 4) are an add-on of `Amplitude`, loaded in the same way as FeynArts in FeynCalc:
 
 ```mathematica
-$AmplitudePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Amplitude"];
+SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT"];
 $LoadAddOns = {"PartialWave"};
 <<Amplitude`
 ```
@@ -203,16 +216,16 @@ FeynCalc and FeynArts are loaded automatically; do not add them to `$LoadAddOns`
 Lagrangian (step 1) and Feynman rules (step 2), each in its own kernel:
 
 ```mathematica
-$LagrangianPath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Lagrangian"];
+SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT"];
 <<Lagrangian`
 ```
 
 ```mathematica
-$FeynRulePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/FeynRule"];
+SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT"];
 <<FeynRule`
 ```
 
-After loading, the working directory is the folder of the part. To save your own files next to your notebook, run `SetDirectory[NotebookDirectory[]]` after loading.
+After loading, the working directory is the folder of the package. To save your own files next to your notebook, run `SetDirectory[NotebookDirectory[]]` after loading.
 
 Without installing, use the full path of the package instead of `$UserBaseDirectory <> "/Applications/MBChPT"`. The notebooks in `Notebooks/` find the package by themselves.
 
@@ -260,7 +273,7 @@ MBIsospinChannel[-1, 0, 0]
 MBToIsospin[MBVertexFactor["WT", MBChannel[-1, 0, 0]], -1, 0, 0] // MatrixForm
 ```
 
-The vertex factors can be written as Julia functions. This creates one text file for each model (`WT.txt`, `Born.txt`, `b0DF.txt`, `b14.txt`, `b58.txt`, `c13.txt`) in the folder `VertexFactor/` of the package; do not edit these files by hand:
+The vertex factors can be written as Julia functions. This creates one text file for each model (`WT.txt`, `Born.txt`, `b0DF.txt`, `b14.txt`, `b58.txt`, `c13.txt`) in the folder `Output/VertexFactor/` of the package; do not edit these files by hand:
 
 ```mathematica
 MBExportVertexFactor[]
