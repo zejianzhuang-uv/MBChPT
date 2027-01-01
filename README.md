@@ -266,6 +266,14 @@ The vertex factors can be written as Julia functions. This creates one text file
 MBExportVertexFactor[]
 ```
 
+To save one of them as a Julia file in a folder of your choice (no new calculation):
+
+```mathematica
+WTToJulia["<folder>"]     (* WT.jl *)
+```
+
+`BornToJulia`, `b0DFToJulia`, `b14ToJulia`, `b58ToJulia`, and `c13ToJulia` work in the same way.
+
 The models are `"WT"`, `"Born"`, `"b0DF"`, `"b14"`, `"b58"`, and `"c13"`. Two of them return a different form:
 
 - `"Born"` returns `<|"s" -> <|baryon -> matrix|>, "u" -> <|baryon -> matrix|>|>`, separated by channel and exchanged baryon;
