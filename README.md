@@ -282,19 +282,19 @@ MBIsospinMatrix[-1, 0, 0] // MatrixForm
 
 The phases are $|\pi^+\rangle=-|1,1\rangle$, $|K^-\rangle=-|\tfrac12,-\tfrac12\rangle$, $|\Sigma^+\rangle=-|1,1\rangle$, $|\Xi^-\rangle=-|\tfrac12,-\tfrac12\rangle$, and $+1$ for all other particles. `MBIsospinState`, `MBIsospinMatrix`, and `MBToIsospin` also accept a list of channels instead of $S$ and $Q$, for example `MBIsospinState[{{S[1], -S[1]}, {S[2], S[2]}, {-S[1], S[1]}}, 0]` for $\pi\pi$ with $I=0$.
 
-The vertex factors can be written as Julia functions. This creates one text file for each model (`WT.txt`, `Born.txt`, `b0DF.txt`, `b14.txt`, `b58.txt`, `c13.txt`) in the folder `Output/VertexFactor/` of the package; do not edit these files by hand:
+The vertex factors can be written as bodies of Julia functions, without the function headers, so that they are easy to use in other code. This creates one text file for each model (`WT.txt`, `Born.txt`, `b0DF.txt`, `b14.txt`, `b58.txt`, `c13.txt`) in the folder `Output/VertexFactor/` of the package; do not edit these files by hand:
 
 ```mathematica
 MBExportVertexFactor[]
 ```
 
-To save one of them as a Julia file in a folder of your choice (no new calculation):
+To write one of them as a Julia file, with the function headers, into a folder of your choice (no new calculation):
 
 ```mathematica
 WTToJulia["<folder>"]     (* WT.jl *)
 ```
 
-`BornToJulia`, `b0DFToJulia`, `b14ToJulia`, `b58ToJulia`, and `c13ToJulia` work in the same way.
+`BornToJulia`, `b0DFToJulia`, `b14ToJulia`, `b58ToJulia`, and `c13ToJulia` work in the same way. The types in the function headers, `AbstractMesonBaryonMass` and `MesonBaryonLECs`, are not defined in these files.
 
 The models are `"WT"`, `"Born"`, `"b0DF"`, `"b14"`, `"b58"`, and `"c13"`. Two of them return a different form:
 
