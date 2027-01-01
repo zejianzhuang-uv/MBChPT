@@ -2,8 +2,9 @@
 
 A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral perturbation theory. It goes from the chiral Lagrangian to the Feynman rules, the vertex factors, and the partial-wave amplitudes.
 
-- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Lagrangian/MB_Lag.nb`, code in `Lagrangian/`)
+- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Notebooks/Lagrangian/MB_Lag.nb`, code in `Lagrangian/`)
 - Sections 7–11: **how to use the package**
+- Design of the export from the Lagrangian to FeynRules (flavor sums and the spinor chain $\bar B\cdot\Gamma\cdot B$): [English](docs/FeynRules_export_design_en.pdf), [Chinese](docs/FeynRules_export_design_zh.pdf)
 
 ## 1. Original Lagrangian
 
@@ -152,14 +153,14 @@ This package uses $+\frac{D/F}2$, as in Ref. [1]. Starting from the original for
 
 ## 7. Overview of the steps
 
-The package has four parts. Each part has its own folder with its code and its notebooks.
+The package has four parts. Each part has its own folder with its code; the notebooks are kept separately in `Notebooks/`.
 
-| Step | Part | Notebooks | Software | Output |
+| Step | Part | Notebooks (in `Notebooks/`) | Software | Output |
 |---|---|---|---|---|
-| 1. Derive the Lagrangian | `Lagrangian/` | `MB_Lag.nb` | Mathematica only | `MB_LO_FR.wl`, `MB_NLO_FR.wl` |
-| 2. Feynman rules | `FeynRule/` | `Models.nb` | FeynRules | `WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
-| 3. Vertex factors | `Amplitude/` | `Channels.nb`, `*_VertexFactor.nb` | FeynArts + FeynCalc | – |
-| 4. Partial waves and potential | `PartialWave/` (add-on of `Amplitude`) | `*_PartialWave.nb` | FeynArts + FeynCalc | – |
+| 1. Derive the Lagrangian | `Lagrangian/` | `Lagrangian/MB_Lag.nb` | Mathematica only | `Lagrangian/MB_LO_FR.wl`, `MB_NLO_FR.wl` |
+| 2. Feynman rules | `FeynRule/` | `FeynRule/Models.nb` | FeynRules | `FeynRule/WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
+| 3. Vertex factors | `Amplitude/` | `Amplitude/*.nb` | FeynArts + FeynCalc | – |
+| 4. Partial waves and potential | `PartialWave/` (add-on of `Amplitude`) | `PartialWave/*.nb` | FeynArts + FeynCalc | – |
 
 The results of steps 1 and 2 are included in the package. **If the Lagrangian does not change, start with step 3.** Repeat the steps from the beginning only after changing the Lagrangian.
 
@@ -176,36 +177,42 @@ Run one Born notebook at a time: FeynCalc may rewrite the model files the first 
 - FeynCalc with FeynArts, for steps 3 and 4. `Amplitude` loads both automatically.
 - FeynRules, for step 2 only. `FeynRule` loads it automatically from `$UserBaseDirectory/Applications/FeynRules`. The official version has a bug: it lists the same structure twice in the `c13` model, which makes the amplitude too large by a factor of 2 ([FeynRules issue #9](https://github.com/FeynRules/FeynRules/issues/9)). Fix the installed FeynRules before generating the models again. If a model contains a repeated structure, this package reports `MBDiagrams::dup` and stops.
 
-## 8. Loading a part
+## 8. Installing and loading
 
-Lagrangian (step 1) or Feynman rules (step 2):
+To install the package, copy the folder `MBChPT` to `$UserBaseDirectory/Applications/`, next to FeynRules and FeynCalc. Keep the subfolders together, because the parts read each other's files. `Notebooks/` and `Tests/` are not needed for your own calculations.
 
-```mathematica
-$LagrangianPath = SetDirectory["<path>/MBChPT/Lagrangian"];
-<<Lagrangian`
-```
+Then load one part in any notebook. Vertex factors (step 3):
 
 ```mathematica
-$FeynRulePath = SetDirectory["<path>/MBChPT/FeynRule"];
-<<FeynRule`
-```
-
-Vertex factors (step 3):
-
-```mathematica
-$AmplitudePath = SetDirectory["<path>/MBChPT/Amplitude"];
+$AmplitudePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Amplitude"];
 <<Amplitude`
 ```
 
 Partial waves (step 4) are an add-on of `Amplitude`, loaded in the same way as FeynArts in FeynCalc:
 
 ```mathematica
-$AmplitudePath = SetDirectory["<path>/MBChPT/Amplitude"];
+$AmplitudePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Amplitude"];
 $LoadAddOns = {"PartialWave"};
 <<Amplitude`
 ```
 
 FeynCalc and FeynArts are loaded automatically; do not add them to `$LoadAddOns`.
+
+Lagrangian (step 1) and Feynman rules (step 2), each in its own kernel:
+
+```mathematica
+$LagrangianPath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/Lagrangian"];
+<<Lagrangian`
+```
+
+```mathematica
+$FeynRulePath = SetDirectory[$UserBaseDirectory <> "/Applications/MBChPT/FeynRule"];
+<<FeynRule`
+```
+
+After loading, the working directory is the folder of the part. To save your own files next to your notebook, run `SetDirectory[NotebookDirectory[]]` after loading.
+
+Without installing, use the full path of the package instead of `$UserBaseDirectory <> "/Applications/MBChPT"`. The notebooks in `Notebooks/` find the package by themselves.
 
 Particles are denoted by FeynArts fields:
 
