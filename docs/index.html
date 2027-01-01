@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exporting the Lagrangian to FeynRules</title>
+<title>MBChPT: meson-baryon scattering in SU(3) chiral perturbation theory</title>
+<meta name="description" content="MBChPT: a Mathematica package for meson-baryon scattering in SU(3) chiral perturbation theory, from the chiral Lagrangian to partial-wave potentials.">
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
@@ -11,103 +12,440 @@ window.MathJax = {
 };
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script>
+  // light or dark: the reader's saved choice, otherwise the system setting (set before the page is drawn)
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
 <style>
-:root{--bg:#fff;--ink:#18212c;--ink2:#566271;--line:#d5dbe2;--accent:#1d4f91;--wash:#eff4fa;--green:#1b6b4a;--red:#b4232a;
- --main:660px;--side:270px;--gap:44px;--left:max(24px,calc((100vw - var(--main))/2));
- --sans:"PingFang SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
- --serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;--latin:"Iowan Old Style","Palatino",Georgia,serif}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--serif)}
-.wrap{max-width:var(--main);margin-left:var(--left);margin-right:24px;padding-bottom:96px}
-header.hero{padding:72px 0 0;margin-bottom:40px}
-header.hero .wrap{padding-bottom:0}
-h1,h2,h3,h4,th,.tag,nav.toc,figcaption{font-family:var(--sans)}
-h1{font-size:36px;line-height:1.35;font-weight:600;margin:0 0 14px;text-wrap:balance}
-.sub{font:italic 18px/1.5 var(--latin);color:var(--ink2)}
-.meta{margin-top:16px;font:14px/1.8 var(--sans);color:var(--ink2)}
-h2{font-size:25px;line-height:1.4;font-weight:600;margin:76px 0 18px;clear:both;scroll-margin-top:24px}
-h3{font-size:18.5px;font-weight:600;margin:38px 0 8px}
-h4{font-size:17px;font-weight:600;margin:0 0 6px}
-p{margin:12px 0}ul,ol{margin:12px 0;padding-left:26px}li{margin:6px 0}
-a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-code{font-size:.86em;background:var(--wash);padding:1px 5px;border-radius:3px}
-table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15.5px}
-th{font-weight:600;font-size:14px;text-align:left;border-bottom:1.5px solid var(--ink);padding:6px 12px 6px 0}
-td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0}
-th.num,td.num{text-align:right}.num,.fx{font-variant-numeric:tabular-nums}
-.card{margin:30px 0}
-.card.q{background:var(--wash);padding:22px 26px;border-radius:4px}
-.card.fml mjx-container[display="true"]{background:var(--wash);padding:26px 16px;margin:14px 0!important;border-radius:4px;font-size:122%!important}
-mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden}
-.card.fig svg,.card.fig img{display:block;width:100%;height:auto;margin:12px 0}
-svg text{font:13px var(--sans);fill:var(--ink2)}svg .lb{fill:var(--red);font-weight:600}
-.gr{stroke:var(--line)}.cv{fill:none;stroke:var(--accent);stroke-width:2.5}.mk{stroke:var(--red);stroke-dasharray:4 4}.pt{fill:var(--red)}
-.tag{font-size:14px;font-weight:600;color:var(--accent);margin-right:6px}.tag.g{color:var(--green)}.tag.o{color:var(--red)}
-.en,.disc{font:15px/1.6 var(--latin);color:var(--ink2);border-left:2px solid var(--line);padding-left:14px;margin:14px 0}
-.en::before,.disc::before{display:block;font:600 12.5px/1.8 var(--sans);color:var(--accent)}
-.en::before{content:"英文原文"}.disc::before{content:"文中的讨论"}
-.think{margin:26px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.think b{font-family:var(--sans);font-weight:600;color:var(--accent)}
-.k{color:var(--red);font-weight:600}.g{color:var(--green);font-weight:600}
-.foot{font-size:14.5px;color:var(--ink2)}hr{border:0;border-top:1px solid var(--line);margin:48px 0 20px}
-nav.toc{font-size:14.5px;line-height:1.5;margin:0 0 40px}nav.toc ol{list-style:none;padding:0;margin:8px 0}nav.toc li{margin:9px 0}
-nav.toc a{color:var(--ink2);text-decoration:none}nav.toc a:hover{color:var(--accent);text-decoration:underline}
-@media(min-width:1040px){
- :root{--left:max(24px,calc((100vw - var(--main) - var(--side) - var(--gap))/2))}
- .en,.disc{float:right;clear:right;width:var(--side);margin:6px calc(-1*(var(--side) + var(--gap))) 20px 0}}
-@media(min-width:1300px){
- :root{--left:calc((100vw - 1220px)/2 + 246px)}
- nav.toc{position:fixed;top:84px;left:calc((100vw - 1220px)/2);width:196px;max-height:calc(100vh - 110px);overflow:auto}}
-@media(max-width:600px){body{font-size:16.5px}h1{font-size:28px}header.hero{padding-top:40px}.card.q{padding:18px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{nav.toc{position:static;width:auto}.card,table{break-inside:avoid}h2,h3{break-after:avoid}}
-body{font-family:var(--latin);line-height:1.7}
-svg .bx{fill:#fff;stroke:var(--ink2)}svg .d{stroke:var(--red);fill:#fcf3f3}svg .m{text-anchor:middle;font:italic 17px var(--latin);fill:var(--ink)}svg .s{font-size:12px}
-svg .l{fill:none;stroke-width:2.2}svg .cr{stroke:var(--red)}svg .cb{stroke:var(--accent)}svg .cg{stroke:var(--green)}svg .c{text-anchor:middle}
-.steps{list-style:none;padding:0;margin:22px 0}.steps>li{margin:0 0 26px;padding:14px 18px;border:1px solid var(--line);border-radius:4px;position:relative}
-.steps>li:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-27px;line-height:26px;color:var(--ink2)}.steps>li.must{border:2px solid var(--red)}
-.steps p{margin:4px 0}.steps b{font-family:var(--sans)}.steps mjx-container[display="true"]{margin:8px 0!important}
-pre{background:var(--wash);padding:14px 16px;border-radius:4px;overflow-x:auto;font-size:14px;line-height:1.6;margin:10px 0}.tw{overflow-x:auto}
+  /* Style shared with the DistillWick page.
+     Teal = the package, amber = the one thing to look at. */
+  /* Avenir's pi looks like a Cyrillic letter: take Greek from another font */
+  @font-face{font-family:Greek;src:local("Helvetica Neue"),local("HelveticaNeue"),local("Arial");unicode-range:U+370-3FF}
+  @font-face{font-family:Greek;font-weight:600 700;src:local("Helvetica Neue Bold"),local("HelveticaNeue-Bold"),local("Arial Bold");unicode-range:U+370-3FF}
+  :root{
+    --paper:#f6f9f9; --panel:#e6efee; --deep:#0b3d40; --teal:#0b6b6b; --amber:#b4540a;
+    --ink:#12262b; --ink2:#47595e; --line:#c4d3d2;
+    --btn:#0b3d40; --fig:#0b3d40; --code:#fff; --red:#a3352b;
+    --comment:#5c7273; --number:#7a3e8a; --icon:#2d3d7a; --flask:#1f2328; --drop:#1f6b45;
+    color-scheme:light;
+    --sans:Greek,"Avenir Next",Avenir,"Segoe UI","Noto Sans","PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"SF Mono","JuliaMono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  }
+  [data-theme=dark]{
+    --paper:#0c1c1f; --panel:#15292c; --deep:#e0f0ee; --teal:#74c9c1; --amber:#ffb45c;
+    --ink:#d3dfde; --ink2:#9db1b1; --line:#2c4548;
+    --btn:#12666a; --fig:#113438; --code:#102427; --red:#f29b8f;
+    --comment:#86a0a0; --number:#d3a5e2; --icon:#9fb4ee; --flask:#e0f0ee; --drop:#5cc48e;
+    color-scheme:dark;
+  }
+  /* the logos as one-colour white versions on the dark page */
+  [data-theme=dark] .affil img,[data-theme=dark] .vcard .logos img{filter:brightness(0) invert(1);opacity:.9}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{color:var(--amber)}
+  p{margin:12px 0}
+  ul,ol{margin:12px 0;padding-left:22px}
+  li{margin:6px 0}
+  sub,sup{line-height:0}
+  h2{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.4px;margin:76px 0 18px;color:var(--deep)}
+  h3{font-size:20px;line-height:1.3;font-weight:600;margin:36px 0 10px;color:var(--deep)}
+  h4{font-size:17px;line-height:1.35;font-weight:600;margin:0 0 8px;color:var(--deep)}
+  code,pre{font-family:var(--mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+  code{font-size:.84em;background:var(--panel);padding:2px 5px}
+
+  /* top line and hero */
+  .topbar .in{max-width:1180px;margin:0 auto;padding:18px 32px;display:flex;align-items:baseline;gap:24px;font-size:15px}
+  .topbar .brand{font-family:var(--mono);font-weight:600;font-size:17px;color:var(--deep);text-decoration:none}
+  .topbar nav{display:flex;flex-wrap:wrap;gap:20px;margin-left:auto}
+  .topbar nav a{color:var(--ink2);text-decoration:none}
+  .topbar button{font:500 15px var(--sans);color:var(--teal);background:none;border:1px solid var(--line);padding:4px 12px;cursor:pointer}
+  .topbar button:hover{border-color:var(--teal)}
+  .topbar nav a:hover{color:var(--amber);text-decoration:underline}
+  .affil{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding:22px 0 14px}
+  .byline{font-size:14.5px;color:var(--ink2);margin-bottom:38px}
+  .hero .open{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:56px;align-items:center}
+  .hero h1{font-family:var(--mono);font-size:62px;line-height:1;font-weight:600;letter-spacing:-2.5px;margin:0;color:var(--deep)}
+  .hero .title{display:flex;align-items:center;gap:20px;margin:0 0 24px}
+  .hero .logo{flex:none;width:132px;height:132px;margin:0 -14px 0 -30px}
+  .hero .lead{font-size:20px;line-height:1.55;margin:0 0 26px;max-width:34em}
+  .btns{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 22px}
+  .btn{font-weight:500}
+  .btn.pri{background:var(--btn);color:#fff;text-decoration:none;padding:10px 20px}
+  .btn.pri:hover{background:#b4540a}
+  .badges{font-size:14.5px;color:var(--ink2)}
+  .tag{display:block}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);margin:52px 0 0;border-top:2px solid var(--deep)}
+  .stat{padding:16px 22px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+  .stat b{display:block;font-size:20px;font-weight:600;color:var(--deep);margin-bottom:4px}
+
+  /* the figure with the Wick contractions */
+  .quarks{background:var(--fig);color:#dcebea;padding:18px 20px 20px;margin:0}
+  .quarks svg{margin-bottom:12px;display:block;width:100%;height:auto;}
+  .quarks .pick{display:flex;flex-wrap:wrap;gap:6px}
+  .quarks button{font:500 14px var(--sans);color:#dcebea;background:none;border:1px solid #4d7c7d;padding:5px 9px;cursor:pointer}
+  .quarks button:hover{border-color:#fff}
+  .quarks button[aria-pressed=true]{background:#ffb45c;border-color:#ffb45c;color:#0b3d40}
+  .quarks figcaption{font-size:14.5px;line-height:1.5;margin-top:12px;min-height:3em}
+
+  /* contents at the left, text at the right */
+  .main{display:grid;grid-template-columns:210px minmax(0,800px);gap:64px;padding-top:56px;padding-bottom:80px}
+  .toc{position:sticky;top:24px;align-self:start;font-size:14.5px;line-height:1.4}
+  .toc b{font-weight:600;color:var(--deep)}
+  .toc ol{list-style:none;margin:10px 0 0;padding:0}
+  .toc li{margin:0}
+  .toc a{display:block;padding:5px 0 5px 12px;border-left:2px solid var(--line);color:var(--ink2);text-decoration:none}
+  .toc a:hover{color:var(--amber)}
+  .toc a[aria-current]{border-color:var(--amber);color:var(--deep);font-weight:600}
+  .body>h2:first-child{margin-top:0}
+
+  table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px;line-height:1.5}
+  th,td{padding:9px 16px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{font-weight:600;color:var(--deep);border-bottom:2px solid var(--deep)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:28px}
+  td code{white-space:nowrap}
+  .card{margin:28px 0}
+  .card.fml{background:var(--panel);padding:22px 26px}
+  .card.q{border-top:2px solid var(--amber);padding-top:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:22px 0}
+  .grid3.two{grid-template-columns:repeat(2,1fr)}
+  .grid3 .card{margin:0;border-top:1px solid var(--line);padding-top:14px}
+  .grid3 .card p{font-size:15.5px}
+  .k{color:var(--red);font-weight:600}
+  .g{color:var(--teal);font-weight:600}
+  .card.q p>.tag{display:inline;font-weight:600;color:var(--deep);margin-right:.4em}
+  .card.q p>.tag::after{content:":"}
+  figure{margin:0}
+  figcaption .tag{display:inline;font-weight:600;color:var(--deep);margin-right:.4em}
+  figure img{display:block;max-width:100%;background:#fff;padding:10px;margin:6px 0 12px}
+  figcaption{font-size:14.5px;color:var(--ink2)}
+  .quarks figcaption{color:#dcebea}
+  .quarks .pick+.pick{margin-top:6px}
+  .quarks .hadron{fill:#ffffff14;stroke:#4d7c7d}
+  .quarks text{text-anchor:middle;fill:#dcebea;font-family:var(--sans)}
+  .quarks .name{font-size:20px;font-weight:600}
+  .quarks .time{font-size:14px}
+  .quarks .quark{fill:#dcebea}
+  .quarks .flavor{font-size:15px;font-weight:600;fill:#0b3d40}
+  .quarks .bar{stroke:#0b3d40;stroke-width:1.5}
+  .quarks .line{fill:none;stroke-width:2.2}
+  .quarks .line.inside{stroke-dasharray:6 4}
+  .quarks .forward{stroke:#8fd6d1} .quarks marker.forward{fill:#8fd6d1;stroke:none}
+  .quarks .backward{stroke:#ff9d8f} .quarks marker.backward{fill:#ff9d8f;stroke:none}
+  .quarks .inside{stroke:#ffb45c} .quarks marker.inside{fill:#ffb45c;stroke:none}
+  .foot{font-size:14.5px;color:var(--ink2)}
+  .ok{color:var(--teal);font-weight:600;white-space:nowrap}
+  .ok::before{content:"✓ "}
+  .pend{color:var(--amber);font-weight:600}
+  .callout{border-left:4px solid var(--amber);padding:2px 0 2px 18px;margin:20px 0}
+
+  .pipe{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr;gap:10px;margin:22px 0 26px;font-size:14.5px;line-height:1.5}
+  .pipe .step{border-top:2px solid var(--teal);padding-top:10px}
+  .pipe .step.out{border-color:var(--amber)}
+  .pipe .n{font-weight:600;font-size:17px;color:var(--deep)}
+  .pipe .step code{display:inline-block;background:none;padding:0;margin:2px 0 6px;font-size:13px;color:var(--teal)}
+  .pipe .arr{color:var(--ink2);padding-top:8px;text-align:center}
+
+  .codebox{margin:18px 0;background:var(--code);border:1px solid var(--line)}
+  .codebox .bar{display:flex;justify-content:space-between;align-items:center;padding:7px 10px 0 18px;font-size:14px;color:var(--ink2)}
+  .codebox button{font:500 14px var(--sans);color:var(--teal);background:none;border:0;padding:4px 8px;cursor:pointer}
+  .codebox button:hover{color:var(--amber);text-decoration:underline}
+  .codebox pre{margin:0;padding:8px 18px 16px;overflow-x:auto;font-size:13.4px;line-height:1.6}
+  .codebox pre code{background:none;padding:0;font-size:inherit;white-space:pre}
+  .token.comment{color:var(--comment)}
+  .token.string{color:var(--amber)}
+  .token.number,.token.boolean{color:var(--number)}
+  .token.keyword,.token.builtin,.token.function{color:var(--teal)}
+  .token.operator,.token.punctuation{color:var(--ink2)}
+
+  .vcard{display:flex;align-items:center;margin:22px 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+  .vcard .logos{flex:none;padding-right:26px}
+  .vcard .logos img{display:block}
+  .vcard .who{border-left:2px solid var(--teal);padding-left:26px}
+  .vcard .name{font-size:18px;font-weight:600;color:var(--deep)}
+  .vcard .name span{font-family:"Kaiti SC",STKaiti,KaiTi,serif}
+  .vcard .role{color:var(--deep)}
+  .vcard .row{display:flex;align-items:flex-start}
+  .vcard .row svg{flex:none;width:28px;height:14px;margin-top:5px}
+  .vcard .row.mail1{margin-top:8px}
+  footer{border-top:1px solid var(--line);margin-top:72px;padding-top:20px;font-size:14.5px;color:var(--ink2)}
+
+  @media (max-width:1040px){
+    .hero .open{grid-template-columns:1fr;gap:36px}
+    .quarks{max-width:520px}
+    .main{grid-template-columns:minmax(0,1fr);gap:48px}
+    .toc{position:static}
+    .toc ol{columns:2;column-gap:28px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .wrap,.topbar .in{padding-left:18px;padding-right:18px}
+    .topbar nav{display:none}
+    .topbar button{margin-left:auto}
+    .hero h1{font-size:min(42px,11.5vw);letter-spacing:-1.5px}
+    .hero .title{flex-direction:column;align-items:flex-start;gap:12px}
+    .hero .logo{width:104px;height:104px;margin-left:-23px}
+    .hero .lead{font-size:18px}
+    h2{font-size:26px;margin-top:60px}
+    .grid3,.grid3.two{grid-template-columns:minmax(0,1fr)}
+    .pipe{grid-template-columns:1fr}
+    .pipe .arr{display:none}
+    table{display:block;overflow-x:auto}
+    td code{white-space:normal;overflow-wrap:normal}
+    mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
+    code{overflow-wrap:anywhere}
+    .vcard{flex-direction:column;align-items:flex-start;gap:18px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  .quarks .bary{stroke:#dcebea;stroke-width:3;fill:none}.quarks .mes{stroke:#ffb45c;stroke-width:2.4;stroke-dasharray:8 5;fill:none}
+  .quarks .ex{stroke:#8fd6d1;stroke-width:3;fill:none}.quarks .vx{fill:#fff}.quarks .pt{font-size:20px;font-weight:600}.quarks .pt.e{fill:#8fd6d1}.quarks code{background:none;padding:0;color:#ffb45c}
+  .res{margin:-8px 0 18px;padding:10px 18px;background:var(--panel);font-size:15px;overflow-x:auto}.res>b{display:block;font-size:13.5px;font-weight:500;color:var(--ink2)}
+  .res mjx-container[display="true"]{margin:6px 0!important;text-align:left!important}.tw{overflow-x:auto}.mat td,.mat th{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="hero"><div class="wrap">
-<h1>Exporting the Lagrangian to FeynRules</h1>
-<div class="sub">Flavor sums and the spinor chain \(\bar B\cdot\Gamma\cdot B\)</div>
-<div class="meta">MBChPT · 2027-01-01 · PDF: <a href="FeynRules_export_design_en.pdf">download</a></div>
-</div></header>
-<div class="wrap">
-<nav class="toc"><b>Contents</b><ol><li><a href="#s1">1　The problem</a></li><li><a href="#s2">2　The steps</a></li><li><a href="#s3">3　\(\bar B\) and \(B\) in different traces</a></li><li><a href="#s4">4　How \(\bar B\cdot\Gamma\cdot B\) is guaranteed</a></li><li><a href="#s5">5　Checks</a></li></ol></nav>
-<h2 id="s1">1　The problem</h2>
-<p>In the derivation of the Lagrangian, the <code>.</code> inside a trace stands for two products at once: the product of \(3\times3\) flavor matrices, and the product of spinors and \(\gamma\) matrices. In FeynRules, <code>.</code> means only the second one. The export therefore separates them:</p>
-<ul><li><b>Flavor indices</b> are written as an explicit <code>Sum</code>, each index running from 1 to 3.</li>
-<li><b>Dirac indices</b> are kept in a single spinor chain \(\bar B\cdot\Gamma\cdot B\) joined by <code>.</code>, where \(\Gamma\) is a product of \(\gamma\) matrices (possibly none).</li>
-<li>The matrix elements of the meson fields are commuting scalar fields. They multiply the chain with <code>*</code>.</li></ul>
-<div class="card fig"><svg viewBox="0 0 640 190" role="img" aria-label="One trace"><path class="l cr" d="M262 62C262 4 458 4 458 62"/><path class="l cr" d="M176 81H226"/><rect class="bx d" x="114.0" y="62" width="62" height="38" rx="4"/><text class="m" x="145" y="86">B̄<tspan class="s" dy="5">ij</tspan></text><rect class="bx d" x="226.0" y="62" width="72" height="38" rx="4"/><text class="m" x="262" y="86">γ<tspan class="s" dy="-7">μ</tspan><tspan dy="7">γ</tspan><tspan class="s" dy="5">5</tspan></text><rect class="bx" x="323.0" y="62" width="86" height="38" rx="4"/><text class="m" x="366" y="86">(∂<tspan class="s" dy="5">μ</tspan><tspan dy="-5">φ)</tspan><tspan class="s" dy="5">jk</tspan></text><rect class="bx d" x="459.0" y="62" width="62" height="38" rx="4"/><text class="m" x="490" y="86">B<tspan class="s" dy="5">ki</tspan></text><path class="l cb" d="M155 100C155 134 345 134 345 100"/><path class="l cb" d="M388 100C388 126 480 126 480 100"/><path class="l cb" d="M128 100C128 192 507 192 507 100"/><text class="c" x="250" y="140"><tspan font-style="italic">j</tspan></text><text class="c" x="434" y="134"><tspan font-style="italic">k</tspan></text><text class="c" x="318" y="186"><tspan font-style="italic">i</tspan> (trace)</text></svg>
-<p><span class="tag">Figure 1</span>One trace, \(\langle\bar B\gamma^\mu\gamma_5\,\partial_\mu\phi\,B\rangle\). Red: the Dirac indices, from \(\bar B\) through the \(\gamma\) matrices to \(B\). Blue: the flavor indices, closed into a trace. \(\phi\) has no Dirac index and can be moved out of the chain: its position is already recorded in \(j,k\).</p></div>
-<h2 id="s2">2　The steps</h2>
-<p>The \(c_3\) term serves as the example. Steps 1–6 are done by <code>Lagrangian/ExportFeynRules.wl</code>, step 7 by the exported functions in FeynRules.</p>
-<ol class="steps"><li><b>1. Expand</b><p>Expand \([\,,]\), \(\{\,,\}\) and \(\sigma^{\mu\nu}=\frac i2(\gamma^\mu\gamma^\nu-\gamma^\nu\gamma^\mu)\). For example, \(ic_3\langle\bar Bu^\mu\rangle\langle u^\nu\sigma_{\mu\nu}B\rangle\) at order \(1/f^2\), with \(u_\mu=-\sqrt2\,\partial_\mu\phi/f\):</p>\[-\frac{c_3}{f^2}\langle\bar B\,\partial^\mu\phi\rangle\langle\partial^\nu\phi\,(\gamma_\mu\gamma_\nu-\gamma_\nu\gamma_\mu)B\rangle\]</li><li><b>2. Order the traces</b><p>Trace with \(\bar B\) → trace with \(B\) → mesonic traces. The order of the traces does not change the value; it only decides how the chain is put together.</p></li><li><b>3. Assign the flavor indices</b><p>The \(n\)-th flavor matrix in a trace gets \((a_n,a_{n+1})\); the last one closes on the first. Each trace has its own indices.</p>\[\bar B_{ij}\,(\partial^\mu\phi)_{ji}\times(\partial^\nu\phi)_{kl}\,\gamma_\mu\gamma_\nu\,B_{lk}\]</li><li><b>4. Separate spinors and mesons</b><p>\(\bar B,\gamma,B\) are joined by <code>.</code> in their original order; \(\phi,\chi\) are multiplied with <code>*</code>.</p>\[(\bar B_{ij}\cdot\gamma_\mu\cdot\gamma_\nu\cdot B_{lk})\,(\partial^\mu\phi)_{ji}(\partial^\nu\phi)_{kl}\]</li><li class=must><b>5. Enforce the chain</b><p>It must be \(\bar B\cdot\Gamma\cdot B\); otherwise the export stops and writes no file. See <a href="#s4">Section 4</a>.</p></li><li><b>6. Write the functions</b><p>Terms with the same prefactor share one <code>Sum</code>, saved in <code>MB_LO_FR.wl</code> and <code>MB_NLO_FR.wl</code> (\(1/f^2\) is left out):</p><pre>-c3*Sum[
-    (Bbar[[i,j]] . Ga[μ] . Ga[ν] . B[[l,k]])
-       *del[φ[[j,i]], μ]*del[φ[[k,l]], ν]
-  - (Bbar[[i,j]] . Ga[ν] . Ga[μ] . B[[l,k]])
-       *del[φ[[j,i]], μ]*del[φ[[k,l]], ν],
-  {i, 3}, {j, 3}, {k, 3}, {l, 3}]</pre></li><li><b>7. Insert the particles in FeynRules</b><p>Insert the \(3\times3\) matrices, then distribute <code>.</code> over sums, keeping the order. For example, with \(B_{11}=\frac{\Sigma^0}{\sqrt2}+\frac{\Lambda}{\sqrt6}\):</p>\[\bar p\cdot\gamma_\mu\cdot B_{11}=\tfrac1{\sqrt2}\,\bar p\cdot\gamma_\mu\cdot\Sigma^0+\tfrac1{\sqrt6}\,\bar p\cdot\gamma_\mu\cdot\Lambda\]</li></ol>
-<h2 id="s3">3　\(\bar B\) and \(B\) in different traces</h2>
-<div class="card fig"><svg viewBox="0 0 640 190" role="img" aria-label="Two traces"><path class="l cr" d="M95 62C95 -10 478 -10 478 62"/><path class="l cr" d="M514 81H538"/><rect class="bx d" x="64.0" y="62" width="62" height="38" rx="4"/><text class="m" x="95" y="86">B̄<tspan class="s" dy="5">ij</tspan></text><rect class="bx" x="162.0" y="62" width="86" height="38" rx="4"/><text class="m" x="205" y="86">(∂<tspan class="s" dy="-7">μ</tspan><tspan dy="7">φ)</tspan><tspan class="s" dy="5">ji</tspan></text><rect class="bx" x="317.0" y="62" width="86" height="38" rx="4"/><text class="m" x="360" y="86">(∂<tspan class="s" dy="-7">ν</tspan><tspan dy="7">φ)</tspan><tspan class="s" dy="5">kl</tspan></text><rect class="bx d" x="442.0" y="62" width="72" height="38" rx="4"/><text class="m" x="478" y="86">γ<tspan class="s" dy="5">μ</tspan><tspan dy="-5">γ</tspan><tspan class="s" dy="5">ν</tspan></text><rect class="bx d" x="538.0" y="62" width="62" height="38" rx="4"/><text class="m" x="569" y="86">B<tspan class="s" dy="5">lk</tspan></text><path class="l cb" d="M108 100C108 126 185 126 185 100"/><path class="l cb" d="M78 100C78 168 230 168 230 100"/><path class="l cg" d="M380 100C380 130 556 130 556 100"/><path class="l cg" d="M338 100C338 176 586 176 586 100"/><text class="c" x="146" y="134"><tspan font-style="italic">j</tspan></text><text class="c" x="468" y="137"><tspan font-style="italic">l</tspan></text><text class="c" x="154" y="170"><tspan font-style="italic">i</tspan> (trace 1)</text><text class="c" x="462" y="176"><tspan font-style="italic">k</tspan> (trace 2)</text></svg>
-<p><span class="tag">Figure 2</span>The \(c_3\) term. The flavor indices close within each trace (blue, green) and are not connected to each other; there is only one Dirac chain (red), which runs across both traces.</p></div>
-<p>With all indices written out (\(\alpha,\beta\) are Dirac indices):</p>
-\[\begin{aligned}&\langle\bar B\,\partial^\mu\phi\rangle\langle\partial^\nu\phi\,\gamma_\mu\gamma_\nu B\rangle\\&\quad=\sum_{i,j,k,l=1}^3(\bar B_{ij})_\alpha(\gamma_\mu\gamma_\nu)_{\alpha\beta}(B_{lk})_\beta\,(\partial^\mu\phi)_{ji}(\partial^\nu\phi)_{kl}\end{aligned}\]
-<p>The two traces therefore cannot be written as a product of two <code>Sum</code>s: \(\bar B\) and \(\gamma_\mu\gamma_\nu B\) would then be joined by an ordinary product, and the chain would be broken. The program puts both traces into the same <code>Sum</code> and builds one chain with the \(\bar B\) trace first, whatever the order of the traces in the input.</p>
-<h2 id="s4">4　How \(\bar B\cdot\Gamma\cdot B\) is guaranteed</h2>
-<p>Since <code>.</code> does not commute, the program never exchanges factors in the chain. This only ensures that the order is not changed; it does not ensure that the input was written in the right order. Step 5 therefore requires for every term:</p>
-<div class="card q"><p>The chain is \(\bar B\cdot\gamma\cdots\gamma\cdot B\), or there are no baryons and no \(\gamma\) (purely mesonic terms). The chain may contain no \(\gamma\) at all, and \(\bar B\) and \(B\) may carry derivatives.</p></div>
-<p>Any other form gives the error <code>ExportFeynRules::chain</code> (<code>::trace</code> for a field outside the traces): the export stops and writes no file. The term is not corrected automatically, because the program cannot know what was meant.</p>
-<div class="tw"><table><tr><th>Input</th><th>Resulting chain</th><th>Result</th></tr><tr><td>\(\langle\bar B\,\partial\phi\rangle\langle\phi\,\gamma\gamma B\rangle\), traces in either order</td><td>\(\bar B\cdot\gamma\cdot\gamma\cdot B\)</td><td>exported</td></tr><tr><td>\(\langle\bar B\,\partial\phi\,\gamma\rangle\langle\phi\,\gamma B\rangle\)</td><td>\(\bar B\cdot\gamma\cdot\gamma\cdot B\)</td><td>exported</td></tr><tr><td>\(\langle\partial\phi\,\partial\phi\rangle\)</td><td>none</td><td>exported</td></tr><tr><td>\(\langle\bar B\,\partial\phi\rangle\langle\phi\,B\gamma\rangle\)</td><td>\(\bar B\cdot B\cdot\gamma\)</td><td><span class="k">stopped</span></td></tr><tr><td>\(\langle\gamma\bar B\,\partial\phi\rangle\langle\phi B\rangle\)</td><td>\(\gamma\cdot\bar B\cdot B\)</td><td><span class="k">stopped</span></td></tr><tr><td>\(\langle B\,\partial\phi\,\bar B\rangle\)</td><td>\(B\cdot\bar B\)</td><td><span class="k">stopped</span></td></tr><tr><td>\(\langle\bar B\gamma\,\partial\phi\rangle\)</td><td>\(\bar B\cdot\gamma\) (no \(B\))</td><td><span class="k">stopped</span></td></tr><tr><td>\(\langle\bar BB\bar BB\rangle\)</td><td>\(\bar B\cdot B\cdot\bar B\cdot B\)</td><td><span class="k">stopped</span></td></tr><tr><td>\(\langle\bar BB\rangle\langle\gamma\,\partial\phi\rangle\)</td><td>\(\bar B\cdot B\cdot\gamma\)</td><td><span class="k">stopped</span></td></tr><tr><td>\(\bar B\cdot B\,\langle\phi\phi\rangle\) (fields outside a trace)</td><td>–</td><td><span class="k">stopped</span></td></tr></table></div>
-<h2 id="s5">5　Checks</h2>
-<ul><li><code>Tests/Lagrangian.wlt</code> tests every case in the table. It also checks that every chain in the two exported files has the form \(\bar B\cdot\Gamma\cdot B\).</li>
-<li>With step 5 in place, the two exported files are byte-identical to the earlier ones, so the existing models and amplitudes are not affected.</li></ul>
+<div class="topbar"><div class="in"><a class="brand" href="#top">MBChPT</a>
+<nav><a href="#install">Install</a><a href="#quickstart">Quick start</a><a href="#potential">Potential</a><a href="#functions">Functions</a><a href="design.html">Design</a><a href="https://github.com/zejianzhuang-uv/MBChPT">GitHub</a></nav>
+<button type="button" id="theme">Dark</button></div></div>
+<header class="hero" id="top"><div class="wrap">
+<div class="affil top">
+  <img src="affiliation/Logotipo_del_CSIC.svg" alt="CSIC" style="height:46px">
+  <img src="affiliation/ific_logo1.svg" alt="IFIC" style="height:40px">
+  <img src="affiliation/escut_UVlateral_2linies_xano.svg" alt="Universitat de València" style="height:62px">
 </div>
+  <div class="byline">Zejian Zhuang · Instituto de Física Corpuscular (IFIC), CSIC – Universitat de València</div>
+  <div class="open"><div>
+<div class="title"><h1>MBChPT</h1></div>
+<p class="lead">Meson-baryon scattering in SU(3) chiral perturbation theory, in Mathematica: choose a term of the Lagrangian and a set of channels, and get the <b>vertex factors, partial waves, and potential</b> as formulas.</p>
+<div class="btns"><a class="btn pri" href="#quickstart">Quick start</a><a class="btn" href="#functions">Functions</a><a class="btn" href="design.html">Design of the export</a><a class="btn" href="https://github.com/zejianzhuang-uv/MBChPT">GitHub</a></div>
+<div class="badges"><span class="tag">Wolfram 15.0 · FeynCalc 10.2 · FeynArts 3.12</span><span class="tag g">92 tests pass</span></div>
+</div>
+<figure class="quarks"><svg viewBox="0 0 400 270" role="img" aria-label="Tree diagram of K- p to pi0 Lambda"></svg>
+<div class="pick"><button type="button" value="c">Contact</button><button type="button" value="s">Born, s channel</button><button type="button" value="u">Born, u channel</button></div><figcaption></figcaption></figure></div>
+<div class="stats"><div class="stat"><b>LO + NLO</b><span>Weinberg–Tomozawa, Born, and all 14 NLO contact terms</span></div><div class="stat"><b>6 models</b><span>ready to use; no need to run FeynRules</span></div><div class="stat"><b>All channels</b><span>S = 1, 0, −1, −2, −3, in the charge or isospin basis</span></div><div class="stat"><b>Any partial wave</b><span>J = l ± ½, as functions of W</span></div></div>
+</div></header>
+<div class="wrap main"><nav class="toc"><b>Contents</b><ol><li><a href="#what">What it does</a></li><li><a href="#install">Installation</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#load">Loading the parts</a></li><li><a href="#fields">Particles and channels</a></li><li><a href="#vertex">Vertex factors</a></li><li><a href="#partial">Partial waves</a></li><li><a href="#potential">Potential</a></li><li><a href="#isospin">Isospin basis</a></li><li><a href="#functions">Functions</a></li><li><a href="#lagrangian">Changing the Lagrangian</a></li><li><a href="#notes">Notes</a></li><li><a href="#tests">Tests</a></li><li><a href="#references">References</a></li></ol></nav>
+<main class="body">
+<h2 id="what">What it does</h2>
+<p>The package goes from the chiral Lagrangian to the partial-wave potential in four steps, one part of the package for each:</p>
+<div class="pipe"><div class="step"><div class="n">Step 1</div><code>Lagrangian</code><br>expand the chiral Lagrangian and export it to FeynRules</div><div class="arr">→</div><div class="step"><div class="n">Step 2</div><code>FeynRule</code><br>Feynman rules, as FeynArts models</div><div class="arr">→</div><div class="step"><div class="n">Step 3</div><code>Amplitude</code><br>amplitudes and vertex factors C<sub>ij</sub></div><div class="arr">→</div><div class="step out"><div class="n">Step 4</div><code>PartialWave</code><br>partial waves and the potential V<sub>ij</sub>(W)</div></div>
+<div class="callout"><b>The results of steps 1 and 2 are included.</b> For calculations you only need steps 3 and 4. Steps 1 and 2 are needed only when you <a href="#lagrangian">change the Lagrangian</a>.</div>
+<table><tr><th>Model</th><th>Terms of the Lagrangian</th><th>Constants</th></tr>
+<tr><td><code>"WT"</code></td><td>Weinberg–Tomozawa term (LO)</td><td>–</td></tr><tr><td><code>"Born"</code></td><td>s- and u-channel baryon exchange (LO)</td><td><code>Dp</code>, <code>Fp</code> (D, F)</td></tr>
+<tr><td><code>"b0DF"</code></td><td>quark-mass terms (NLO)</td><td><code>b0</code>, <code>bD</code>, <code>bF</code></td></tr><tr><td><code>"b14"</code></td><td>NLO terms b₁–b₄</td><td><code>b1</code> … <code>b4</code></td></tr><tr><td><code>"b58"</code></td><td>NLO terms b₅–b₈, with derivatives of the baryon field</td><td><code>b5</code> … <code>b8</code></td></tr><tr><td><code>"c13"</code></td><td>NLO terms with σ<sup>μν</sup></td><td><code>c1</code>, <code>c2</code>, <code>c3</code></td></tr></table>
+<p>The Lagrangian itself is written out in the <a href="https://github.com/zejianzhuang-uv/MBChPT#readme">README</a>.</p>
+
+<h2 id="install">Installation</h2>
+<div class="callout"><b>The source code is not public yet.</b> The repository contains only the documentation for now.</div>
+<ol><li>Install <a href="https://feyncalc.github.io/">FeynCalc</a> together with FeynArts.</li><li>Copy the folder <code>MBChPT</code> to <code>$UserBaseDirectory/Applications/</code>, next to FeynCalc. Evaluate <code>$UserBaseDirectory</code> in Mathematica to see where that is.</li></ol>
+<p>Keep the subfolders together, because the parts read each other's files. <code>Notebooks/</code> (worked examples) and <code>Tests/</code> are not needed for your own calculations. FeynRules is needed only for <a href="#lagrangian">step 2</a>.</p>
+
+<h2 id="quickstart">Quick start</h2>
+<p>The S-wave Weinberg–Tomozawa potential for all ten channels with strangeness −1 and charge 0, in a new notebook:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+$LoadAddOns = {&quot;PartialWave&quot;};
+&lt;&lt;Amplitude`
+
+ch = MBChannel[-1, 0];                 (* S = -1, Q = 0 *)
+masses = MBChannelMass[-1, 0];
+
+CWT = MBVertexFactor[&quot;WT&quot;, ch];        (* 10 x 10 matrix C_ij *)
+FWT = MBPartialWave[&quot;WT&quot;, 0, 1];       (* l = 0, J = 1/2 *)
+VWT = MBPotential[FWT, CWT, masses];   (* function of W and the masses *)
+
+VWT[[5, 5]] /. MBMassPDG /. W -&gt; 1450.   (* K- p -&gt; K- p *)</code></pre></div>
+<div class="res"><b>Result</b><code>-513.4</code> (in MeV, rounded)</div>
+<p>The potential does <b>not</b> include the factor 1/(f<sub>i</sub>f<sub>j</sub>). Multiply by it yourself, for example with <code>VWT/93.^2</code> for a common f = 93 MeV.</p>
+
+<h2 id="load">Loading the parts</h2>
+<p>Every part is loaded like FeynRules: set the directory, then load the package. Vertex factors only:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+&lt;&lt;Amplitude`</code></pre></div>
+<p>With partial waves and potentials, which are an add-on of <code>Amplitude</code>:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$AmplitudePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Amplitude&quot;];
+$LoadAddOns = {&quot;PartialWave&quot;};
+&lt;&lt;Amplitude`</code></pre></div>
+<p>FeynCalc and FeynArts are loaded automatically; do not add them to <code>$LoadAddOns</code>.</p>
+<div class="callout"><b>Use one kernel for each part.</b> FeynRules, FeynCalc, and <code>Lagrangian</code> define functions with the same names. Quit the kernel (<code>Quit[]</code>) before loading another part. <code>PartialWave</code> is the exception: it runs together with <code>Amplitude</code>.</div>
+<p>After loading, the working directory is the folder of the package. To save your results next to your own notebook, change it back:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">SetDirectory[NotebookDirectory[]];
+Put[VWT, &quot;VWT.m&quot;]</code></pre></div>
+
+<h2 id="fields">Particles and channels</h2>
+<p>Particles are written as FeynArts fields. A minus sign gives the antiparticle.</p>
+<div class="tw"><table class="mat"><tr><th><code>S[1]</code></th><th><code>S[2]</code></th><th><code>S[3]</code></th><th><code>S[4]</code></th><th><code>S[5]</code></th><th><code>-S[1]</code></th><th><code>-S[3]</code></th><th><code>-S[4]</code></th></tr><tr><td>π⁺</td><td>π⁰</td><td>K⁺</td><td>K⁰</td><td>η</td><td>π⁻</td><td>K⁻</td><td>K̄⁰</td></tr></table></div>
+<div class="tw"><table class="mat"><tr><th><code>F[1]</code></th><th><code>F[2]</code></th><th><code>F[3]</code></th><th><code>F[4]</code></th><th><code>F[5]</code></th><th><code>F[6]</code></th><th><code>F[7]</code></th><th><code>F[8]</code></th></tr><tr><td>p</td><td>n</td><td>Λ</td><td>Σ⁺</td><td>Σ⁰</td><td>Σ⁻</td><td>Ξ⁰</td><td>Ξ⁻</td></tr></table></div>
+<p>A process is <code>{meson, baryon} -&gt; {meson, baryon}</code>, for example <code>{-S[3], F[1]} -&gt; {S[2], F[3]}</code> for K⁻p → π⁰Λ. <code>MBChannel[S, Q]</code> lists all channels with strangeness S and charge Q:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">MBChannel[-1, 0]
+MBChannel[-1, 0] /. MBName      (* with particle names *)</code></pre></div>
+<div class="res"><b>Result: the order of the rows and columns of all matrices</b><div class="tw"><table class=""><tr><th>No.</th><th>Channel</th><th>Fields</th></tr><tr><td>1</td><td>π⁰Λ</td><td><code>{S[2], F[3]}</code></td></tr><tr><td>2</td><td>π⁰Σ⁰</td><td><code>{S[2], F[5]}</code></td></tr><tr><td>3</td><td>π⁻Σ⁺</td><td><code>{-S[1], F[4]}</code></td></tr><tr><td>4</td><td>π⁺Σ⁻</td><td><code>{S[1], F[6]}</code></td></tr><tr><td>5</td><td>K⁻p</td><td><code>{-S[3], F[1]}</code></td></tr><tr><td>6</td><td>K̄⁰n</td><td><code>{-S[4], F[2]}</code></td></tr><tr><td>7</td><td>ηΛ</td><td><code>{S[5], F[3]}</code></td></tr><tr><td>8</td><td>ηΣ⁰</td><td><code>{S[5], F[5]}</code></td></tr><tr><td>9</td><td>K⁰Ξ⁰</td><td><code>{S[4], F[7]}</code></td></tr><tr><td>10</td><td>K⁺Ξ⁻</td><td><code>{S[3], F[8]}</code></td></tr></table></div></div>
+
+<h2 id="vertex">Vertex factors</h2>
+<p>The amplitude is split into a vertex factor and a structure:</p>
+<div class="card fml">\[V_{ij}=-\mathcal M_{ij}=-\frac{1}{f_if_j}\,C_{ij}\,S\]</div>
+<p>C<sub>ij</sub> contains the flavor coefficients and the low-energy constants. S contains the energy and spin dependence. For one process, K⁻p → π⁰Λ:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">process = {-S[3], F[1]} -&gt; {S[2], F[3]};
+MBVertexFactor[&quot;WT&quot;, process]
+MBStructure[&quot;WT&quot;]
+MBAmplitude[&quot;WT&quot;, process]        (* C S, without -1/(f_i f_j) *)</code></pre></div>
+<div class="res"><b>Result</b>\[C=\frac{\sqrt3}{2},\qquad S=\frac{\not k_1+\not k_2}{4},\qquad C\,S=\frac{\sqrt3}{8}\,(\not k_1+\not k_2)\]</div>
+<p>The NLO models work in the same way:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">MBVertexFactor[&quot;b14&quot;, process]
+MBVertexFactor[&quot;c13&quot;, process]</code></pre></div>
+<div class="res"><b>Result</b>\[C_{b14}=\frac{-3b_1+b_2-3b_3}{\sqrt3},\qquad C_{c13}=\frac{c_1+3c_2}{\sqrt3}\]</div>
+<p>With a list of channels instead of a process, <code>MBVertexFactor["WT", ch]</code> gives the whole matrix. Two models return a different form:</p>
+<ul><li><code>"Born"</code> gives <code>&lt;|"s" -&gt; &lt;|baryon -&gt; matrix|&gt;, "u" -&gt; &lt;|baryon -&gt; matrix|&gt;|&gt;</code>, separated by channel and exchanged baryon.</li><li><code>"b58"</code> gives four matrices, one for each of its four structures.</li></ul>
+<p>To draw the FeynArts diagrams of a process, use <code>Paint[MBDiagrams["Born", process]]</code>.</p>
+
+<h2 id="partial">Partial waves</h2>
+<p><code>MBPartialWave[model, l, 1]</code> gives the partial wave with J = l + ½, and <code>MBPartialWave[model, l, -1]</code> the one with J = l − ½:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">MBPartialWave[&quot;WT&quot;, 0, 1]      (* S wave, J = 1/2 *)
+MBPartialWave[&quot;WT&quot;, 1, -1]     (* P wave, J = 1/2 *)
+MBPartialWave[&quot;WT&quot;, 1, 1]      (* P wave, J = 3/2 *)</code></pre></div>
+<div class="res"><b>Result</b>\[F_{0+}=\tfrac14N_1N_2\,(2W-M_1-M_2)\] \[F_{1-}=\frac{N_1N_2\,q_1q_2\,(2W+M_1+M_2)}{4(E_1+M_1)(E_2+M_2)}\] \[F_{1+}=0\]</div>
+<p>Here W is the total energy in the center-of-mass frame, q<sub>i</sub> the momenta, E<sub>i</sub> and M<sub>i</sub> the energies and masses of the baryons, and \(N_i=\sqrt{(E_i+M_i)/(2M_i)}\).</p>
+<h3>Step by step</h3><p>To see the intermediate expressions, do the same calculation in single steps:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">MBStructure[&quot;WT&quot;] // MBSandwich // MBSpinParts // MBOnShell //
+  MBTotalEnergy // MBProject[0, 1]</code></pre></div>
+<table><tr><th>Function</th><th>What it does</th></tr><tr><td><code>MBSandwich</code></td><td>matrix product \(\bar u(p_2)\,S\,u(p_1)\)</td></tr><tr><td><code>MBSpinParts</code></td><td>reads off f₁ and f₂ in \(f_1+f_2\,(\sigma\cdot\hat p_2)(\sigma\cdot\hat p_1)\)</td></tr><tr><td><code>MBOnShell</code></td><td>uses \(q^2=(E+M)(E-M)\)</td></tr><tr><td><code>MBTotalEnergy</code></td><td>uses \(\omega=W-E\)</td></tr><tr><td><code>MBProject[l, ±1]</code></td><td>\(\frac12\int_{-1}^1dx\,[f_1P_l(x)+f_2P_{l\pm1}(x)]\)</td></tr></table>
+
+<h2 id="potential">Potential</h2>
+<div class="card fml">\[V_{ij}(W)=-\frac{1}{f_if_j}\,C_{ij}\,F(W;m_i,M_i;m_j,M_j)\]</div>
+<p><code>MBPotential[F, C, masses]</code> gives −C<sub>ij</sub>F<sub>ij</sub>. Every model is used in the same way:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">VBorn = MBPotential[MBPartialWave[&quot;Born&quot;, 0, 1],
+   MBVertexFactor[&quot;Born&quot;, ch], masses];
+
+VBorn[[5, 5]] /. MBMassPDG /. {Dp -&gt; 0.8, Fp -&gt; 0.46, W -&gt; 1450.}</code></pre></div>
+<div class="res"><b>Result</b><code>43.4</code> (in MeV, rounded)</div>
+<p>For <code>"Born"</code>, the s and u channels and all exchanged baryons are added; for <code>"b58"</code>, the four structures. To get the full potential at NLO, add the models:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">V = Sum[MBPotential[MBPartialWave[model, 0, 1], MBVertexFactor[model, ch], masses],
+   {model, {&quot;WT&quot;, &quot;Born&quot;, &quot;b0DF&quot;, &quot;b14&quot;, &quot;b58&quot;, &quot;c13&quot;}}];</code></pre></div>
+<p>The masses and constants stay symbols until you insert numbers with <code>/.</code>; <code>MBMassPDG</code> contains the PDG masses in MeV.</p>
+
+<h2 id="isospin">Isospin basis</h2>
+<p>With a third argument, the functions use the channels with isospin I, and <code>MBToIsospin</code> changes the basis. For S = −1, I = 0:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">CI = MBToIsospin[MBVertexFactor[&quot;WT&quot;, MBChannel[-1, 0, 0]], -1, 0, 0];
+VI = MBPotential[FWT, CI, MBIsospinChannel[-1, 0, 0]];
+
+(* average mass of every multiplet *)
+average = #[[1, 7]] -&gt; Mean[#[[All, 3]]] &amp; /@
+   GatherBy[Join[MBMesons, MBBaryons], #[[7]] &amp;];
+
+VI /. average /. W -&gt; 1450.</code></pre></div>
+<div class="res"><b>Result: V<sub>ij</sub> without 1/(f<sub>i</sub>f<sub>j</sub>), in MeV</b><div class="tw"><table class="mat"><tr><th></th><th>πΣ</th><th>K̄N</th><th>ηΛ</th><th>KΞ</th></tr><tr><td>πΣ</td><td class=num>−517.2</td><td class=num>236.3</td><td class=num>0</td><td class=num>−117.6</td></tr><tr><td>K̄N</td><td class=num>236.3</td><td class=num>−768.8</td><td class=num>−442.4</td><td class=num>0</td></tr><tr><td>ηΛ</td><td class=num>0</td><td class=num>−442.4</td><td class=num>0</td><td class=num>239.8</td></tr><tr><td>KΞ</td><td class=num>−117.6</td><td class=num>0</td><td class=num>239.8</td><td class=num>−191.7</td></tr></table></div></div>
+<p><code>MBSector[]</code> lists all combinations {S, I, Q}.</p>
+
+<h2 id="functions">Functions</h2>
+<table><tr><th style="width:42%">Function</th><th>Purpose</th></tr>
+<tr><td><code>MBSector[]</code></td><td>all combinations {S, I, Q}</td></tr><tr><td><code>MBChannel[S, Q]</code></td><td>channels in the charge basis; with a third argument I, only those that can have isospin I</td></tr><tr><td><code>MBChannelMass[S, Q]</code></td><td>mass symbols of these channels</td></tr><tr><td><code>MBIsospinChannel[S, Q, I]</code></td><td>channels in the isospin basis</td></tr><tr><td><code>MBToIsospin[C, S, Q, I]</code></td><td>vertex factors in the isospin basis</td></tr><tr><td><code>MBName</code></td><td>rules from fields to particle names</td></tr><tr><td><code>MBMassPDG</code></td><td>rules for the masses, in MeV</td></tr><tr><td><code>MBDiagrams[model, process]</code></td><td>FeynArts diagrams</td></tr><tr><td><code>MBAmplitude[model, process]</code></td><td>amplitude C S</td></tr><tr><td><code>MBVertexFactor[model, process]</code></td><td>vertex factor C; with a list of channels, the matrix</td></tr><tr><td><code>MBStructure[model]</code></td><td>structure S</td></tr><tr><td><code>MBPartialWave[model, l, ±1]</code></td><td>partial wave F, J = l ± ½ (add-on)</td></tr><tr><td><code>MBPotential[F, C, masses]</code></td><td>matrix −C F as a function of W (add-on)</td></tr><tr><td><code>MBLExplicit</code></td><td>writes the u-channel functions <code>MBL[l, M]</code> as logarithms (add-on)</td></tr></table>
+<p>In the notebook, <code>?MBPotential</code> shows the full description of a function, and <code>?MB*</code> lists them all.</p>
+
+<h2 id="lagrangian">Changing the Lagrangian</h2>
+<p>Only if you change the Lagrangian, repeat steps 1 and 2, each in its own kernel. Step 1, as in <code>Notebooks/Lagrangian/MB_Lag.nb</code>, writes <code>MB_LO_FR.wl</code> and <code>MB_NLO_FR.wl</code>:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$LagrangianPath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Lagrangian&quot;];
+&lt;&lt;Lagrangian`</code></pre></div>
+<p>Step 2, as in <code>Notebooks/FeynRule/Models.nb</code>, generates the six FeynArts models and needs <a href="https://feynrules.irmp.ucl.ac.be/">FeynRules</a>:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">$FeynRulePath = SetDirectory[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/FeynRule&quot;];
+&lt;&lt;FeynRule`</code></pre></div>
+<div class="callout"><b>Fix FeynRules first.</b> The official version lists the same structure twice in the <code>c13</code> model, which makes the amplitude too large by a factor of 2 (<a href="https://github.com/FeynRules/FeynRules/issues/9">issue #9</a>). If a model contains a repeated structure, this package reports <code>MBDiagrams::dup</code> and stops.</div>
+<p>How the flavor sums and the spinor chain \(\bar B\cdot\Gamma\cdot B\) are exported is explained on a separate page: <a href="design.html">design of the export</a>.</p>
+
+<h2 id="notes">Notes</h2>
+<ul><li>Do not assign values to <code>S</code>, <code>F</code>, <code>s1</code>, or <code>s2</code>; FeynArts uses them.</li><li>Do not assign values to symbols of the package such as <code>W</code>, <code>x</code>, <code>M</code>, <code>m1</code>, or <code>E1</code>. Insert numbers with <code>/.</code> instead.</li><li>Run one Born calculation at a time: FeynCalc may rewrite the model files the first time they are used.</li><li>After updating the package, quit the kernel and load it again.</li></ul>
+
+<h2 id="tests">Tests</h2>
+<p>Run each file in <code>Tests/</code> in a fresh kernel:</p>
+<div class="codebox"><div class="bar">Mathematica<button type="button">Copy</button></div><pre><code class="language-wolfram">TestReport[$UserBaseDirectory &lt;&gt; &quot;/Applications/MBChPT/Tests/PartialWave.wlt&quot;]</code></pre></div>
+<p><code>Channels.wlt</code>, <code>VertexFactor_1.wlt</code>, and <code>VertexFactor_2.wlt</code> compare with older results that are not part of the package, and cannot run without them.</p>
+
+<h2 id="references">References</h2>
+<ul><li>J.-X. Lu, L.-S. Geng, X.-L. Ren, M.-L. Du, Phys. Rev. D <b>99</b>, 054024 (2019), <a href="https://arxiv.org/abs/1812.03799">arXiv:1812.03799</a></li><li>A. Krause, Helv. Phys. Acta <b>63</b>, 3 (1990)</li></ul>
+<p>Questions and problems: please open an <a href="https://github.com/zejianzhuang-uv/MBChPT/issues">issue on GitHub</a>.</p>
+<footer>MBChPT · © 2027 Zejian Zhuang · <a href="design.html">design of the export</a></footer>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-wolfram.min.js"></script>
+<script>
+  // "Copy" button on every code block
+  document.querySelectorAll('.codebox').forEach(function (box) {
+    var btn = box.querySelector('button');
+    var code = box.querySelector('code');
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+      });
+    });
+  });
+</script>
+<script>
+  // the three kinds of tree diagrams of K- p -> pi0 Lambda
+  (function () {
+    var fig = document.querySelector('.quarks'), svg = fig.querySelector('svg'), cap = fig.querySelector('figcaption');
+    function line(c, p) { return '<path class="' + c + '" d="M' + p + '"/>'; }
+    function label(x, y, s, c) { return '<text class="pt ' + (c || '') + '" x="' + x + '" y="' + y + '">' + s + '</text>'; }
+    function dot(x, y) { return '<circle class="vx" cx="' + x + '" cy="' + y + '" r="6"/>'; }
+    var ends = label(38, 46, 'K⁻') + label(38, 236, 'p') + label(364, 46, 'π⁰') + label(364, 236, 'Λ');
+    var kinds = {
+      c: [line('mes', '62 52L200 135') + line('mes', '200 135L338 52') + line('bary', '62 222L200 135L338 222') + dot(200, 135),
+          'Contact terms: models <code>"WT"</code> (LO) and <code>"b0DF"</code>, <code>"b14"</code>, <code>"b58"</code>, <code>"c13"</code> (NLO).'],
+      s: [line('mes', '62 52L140 135') + line('mes', '260 135L338 52') + line('bary', '62 222L140 135') + line('bary', '260 135L338 222') +
+          line('ex', '140 135H260') + label(200, 120, 'Σ⁰', 'e') + dot(140, 135) + dot(260, 135),
+          'Born term, s channel: model <code>"Born"</code>, part <code>"s"</code>. For this process a Σ⁰ is exchanged.'],
+      u: [line('mes', '62 52L270 200') + line('mes', '130 200L338 52') + line('bary', '62 222L130 200') + line('bary', '270 200L338 222') +
+          line('ex', '130 200H270') + label(200, 226, 'p', 'e') + dot(130, 200) + dot(270, 200),
+          'Born term, u channel: model <code>"Born"</code>, part <code>"u"</code>. For this process a proton is exchanged.']
+    };
+    function show(k) {
+      svg.innerHTML = kinds[k][0] + ends; cap.innerHTML = kinds[k][1];
+      fig.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.value === k); });
+    }
+    fig.addEventListener('click', function (e) { if (e.target.value) show(e.target.value); });
+    show('c');
+
+    // mark the current section in the contents
+    var links = {}, seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        links[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    document.querySelectorAll('.toc a').forEach(function (a) {
+      var h = document.getElementById(a.hash.slice(1)); links[h.id] = a; seen.observe(h);
+    });
+  })();
+</script>
+<script>
+  // the button names the style it switches to; the choice is kept for the next visit
+  (function () {
+    var root = document.documentElement, button = document.getElementById('theme');
+    function set(theme) {
+      root.dataset.theme = theme;
+      button.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      button.setAttribute('aria-label', 'Switch to ' + button.textContent.toLowerCase() + ' style');
+    }
+    set(root.dataset.theme);
+    button.addEventListener('click', function () {
+      var theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', theme); } catch (e) {}
+      set(theme);
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (err) {}
+      if (!saved) set(e.matches ? 'dark' : 'light');
+    });
+  })();
+</script>
 </body>
 </html>

@@ -1,10 +1,12 @@
 # MBChPT
 
+**Documentation: how to use the package** ([web page](docs/index.html))
+
 A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral perturbation theory. It goes from the chiral Lagrangian to the Feynman rules, the vertex factors, and the partial-wave amplitudes.
 
 - Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Notebooks/Lagrangian/MB_Lag.nb`, code in `Lagrangian/`)
 - Sections 7–11: **how to use the package**
-- Design of the export from the Lagrangian to FeynRules (flavor sums and the spinor chain $\bar B\cdot\Gamma\cdot B$): [web page](docs/index.html), PDF in [English](docs/FeynRules_export_design_en.pdf) and [Chinese](docs/FeynRules_export_design_zh.pdf)
+- Design of the export from the Lagrangian to FeynRules (flavor sums and the spinor chain $\bar B\cdot\Gamma\cdot B$): [web page](docs/design.html), PDF in [English](docs/FeynRules_export_design_en.pdf) and [Chinese](docs/FeynRules_export_design_zh.pdf)
 
 ## 1. Original Lagrangian
 
