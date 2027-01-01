@@ -2,7 +2,7 @@
 
 A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral perturbation theory. It goes from the chiral Lagrangian to the Feynman rules, the vertex factors, and the partial-wave amplitudes.
 
-- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Lagrangian/MB_Lag.nb`, code in `Kernel/Lagrangian/`)
+- Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Lagrangian/MB_Lag.nb`, code in `Lagrangian/`)
 - Sections 7–11: **how to use the package**
 
 ## 1. Original Lagrangian
@@ -50,7 +50,7 @@ $$
 \phi=\begin{pmatrix}\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&\pi^+&K^+\\ \pi^-&-\frac{\pi^0}{\sqrt2}+\frac{\eta}{\sqrt6}&K^0\\ K^-&\bar K^0&-\frac{2}{\sqrt6}\eta\end{pmatrix}
 $$
 
-It does not contain the overall factor $\sqrt2$ of Ref. [1]: $\phi_{\text{Ref. [1]}}=\sqrt2\,\phi_{\text{here}}$. The baryon matrix is the same as in Ref. [1]; see `Models/particle.fr`.
+It does not contain the overall factor $\sqrt2$ of Ref. [1]: $\phi_{\text{Ref. [1]}}=\sqrt2\,\phi_{\text{here}}$. The baryon matrix is the same as in Ref. [1]; see `FeynRule/particle.fr`.
 
 ## 2. Expansion in meson fields
 
@@ -152,41 +152,60 @@ This package uses $+\frac{D/F}2$, as in Ref. [1]. Starting from the original for
 
 ## 7. Overview of the steps
 
-| Step | Open this file | Software | Output |
-|---|---|---|---|
-| 1. Derive the Lagrangian | `Lagrangian/MB_Lag.nb` | Mathematica only | `Lagrangian/MB_LO_FR.wl`, `MB_NLO_FR.wl` |
-| 2. Feynman rules | `Models/Models.nb` | FeynRules | `Models/WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
-| 3. Vertex factors | `Notebooks/VertexFactor/*.nb` | FeynArts + FeynCalc | – |
-| 4. Partial waves and potential | `Notebooks/PartialWave/*.nb` | FeynArts + FeynCalc | – |
+The package has four parts. Each part has its own folder with its code and its notebooks.
+
+| Step | Part | Notebooks | Software | Output |
+|---|---|---|---|---|
+| 1. Derive the Lagrangian | `Lagrangian/` | `MB_Lag.nb` | Mathematica only | `MB_LO_FR.wl`, `MB_NLO_FR.wl` |
+| 2. Feynman rules | `FeynRule/` | `Models.nb` | FeynRules | `WT`, `Born`, `b0DF`, `b14`, `b58`, `c13` |
+| 3. Vertex factors | `Amplitude/` | `Channels.nb`, `*_VertexFactor.nb` | FeynArts + FeynCalc | – |
+| 4. Partial waves and potential | `PartialWave/` (add-on of `Amplitude`) | `*_PartialWave.nb` | FeynArts + FeynCalc | – |
 
 The results of steps 1 and 2 are included in the package. **If the Lagrangian does not change, start with step 3.** Repeat the steps from the beginning only after changing the Lagrangian.
 
 There is one partial-wave notebook for each of the six groups: WT, Born, `b0DF`, `b14`, `b58`, and `c13`.
 
-### One step, one kernel
+### One part, one kernel
 
-FeynRules, FeynCalc, and the code that derives the Lagrangian define functions with the same names, so they cannot be loaded into the same kernel. Therefore:
+FeynRules, FeynCalc, and the code that derives the Lagrangian define functions with the same names, so they cannot be loaded into the same kernel. Load one part, run its notebook, and quit the kernel (menu Evaluation → Quit Kernel, or `Quit[]`) before loading another part. If a conflicting package is loaded, the part prints a message and stops. The parts exchange their results only through files.
 
-1. follow the order above and run one notebook at a time;
-2. after each step, quit the kernel (menu Evaluation → Quit Kernel, or `Quit[]`) before opening the next notebook.
-
-Steps 3 and 4 use the same software and can share a kernel. If conflicting packages are loaded, the package prints a message and stops.
+Run one Born notebook at a time: FeynCalc may rewrite the model files the first time they are used.
 
 ### Required software
 
-- FeynCalc with FeynArts, for steps 3 and 4. `MBChPT` loads both automatically; there is no need to set `$LoadAddOns`.
-- FeynRules, for step 2 only. The official version has a bug: it lists the same structure twice in the `c13` model, which makes the amplitude too large by a factor of 2 ([FeynRules issue #9](https://github.com/FeynRules/FeynRules/issues/9)). Fix the installed FeynRules before generating the models again. If a model contains a repeated structure, this package reports `MBDiagrams::dup` and stops.
+- FeynCalc with FeynArts, for steps 3 and 4. `Amplitude` loads both automatically.
+- FeynRules, for step 2 only. `FeynRule` loads it automatically from `$UserBaseDirectory/Applications/FeynRules`. The official version has a bug: it lists the same structure twice in the `c13` model, which makes the amplitude too large by a factor of 2 ([FeynRules issue #9](https://github.com/FeynRules/FeynRules/issues/9)). Fix the installed FeynRules before generating the models again. If a model contains a repeated structure, this package reports `MBDiagrams::dup` and stops.
 
-## 8. Loading the package
+## 8. Loading a part
 
-In a notebook inside a subfolder of `Notebooks/`:
+Lagrangian (step 1) or Feynman rules (step 2):
 
 ```mathematica
-PacletDirectoryLoad[NotebookDirectory[] <> "../.."];
-Needs["MBChPT`"]
+$LagrangianPath = SetDirectory["<path>/MBChPT/Lagrangian"];
+<<Lagrangian`
 ```
 
-Anywhere else, replace the path in the first line with the full path of the package. The derivation of the Lagrangian is a separate part, loaded with ``Needs["MBChPT`Lagrangian`"]``.
+```mathematica
+$FeynRulePath = SetDirectory["<path>/MBChPT/FeynRule"];
+<<FeynRule`
+```
+
+Vertex factors (step 3):
+
+```mathematica
+$AmplitudePath = SetDirectory["<path>/MBChPT/Amplitude"];
+<<Amplitude`
+```
+
+Partial waves (step 4) are an add-on of `Amplitude`, loaded in the same way as FeynArts in FeynCalc:
+
+```mathematica
+$AmplitudePath = SetDirectory["<path>/MBChPT/Amplitude"];
+$LoadAddOns = {"PartialWave"};
+<<Amplitude`
+```
+
+FeynCalc and FeynArts are loaded automatically; do not add them to `$LoadAddOns`.
 
 Particles are denoted by FeynArts fields:
 
@@ -238,6 +257,8 @@ The models are `"WT"`, `"Born"`, `"b0DF"`, `"b14"`, `"b58"`, and `"c13"`. Two of
 - `"b58"` returns four matrices, one for each of its four structures.
 
 ## 10. Partial waves and potential
+
+This section needs the add-on `PartialWave` (section 8).
 
 $$
 V_{ij}(W)=-\frac{1}{f_if_j}\,C_{ij}\,F(W;m_i,M_i;m_j,M_j)
@@ -296,7 +317,7 @@ After changing the package, run the tests in fresh kernels, one file per kernel:
 TestReport["<path>/MBChPT/Tests/PartialWave.wlt"]
 ```
 
-The test files are `Lagrangian.wlt`, `Channels.wlt`, `VertexFactor_1.wlt`, `VertexFactor_2.wlt`, and `PartialWave.wlt`. `Lagrangian.wlt` needs its own kernel because it loads a different part of the package. `Channels.wlt` and the two `VertexFactor` files compare with older results in `../FeynRule`, which is not part of this package; without that folder they cannot run.
+The test files are `Lagrangian.wlt`, `Channels.wlt`, `VertexFactor_1.wlt`, `VertexFactor_2.wlt`, and `PartialWave.wlt`. `Lagrangian.wlt` needs its own kernel because it loads a different part. `Channels.wlt` and the two `VertexFactor` files compare with older results in `../FeynRule`, which is not part of this package; without that folder they cannot run.
 
 - Do not assign values to `S` or `F`. They are the FeynArts meson and baryon fields.
 - Do not assign values to `s1` or `s2`. They are spin indices in the FeynArts model files, and Born fails if they have values.
