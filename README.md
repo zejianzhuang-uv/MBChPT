@@ -273,6 +273,15 @@ MBIsospinChannel[-1, 0, 0]
 MBToIsospin[MBVertexFactor["WT", MBChannel[-1, 0, 0]], -1, 0, 0] // MatrixForm
 ```
 
+The isospin states themselves, and the matrix of their coefficients:
+
+```mathematica
+MBIsospinState[-1, 0, 0] /. MBName
+MBIsospinMatrix[-1, 0, 0] // MatrixForm
+```
+
+The phases are $|\pi^+\rangle=-|1,1\rangle$, $|K^-\rangle=-|\tfrac12,-\tfrac12\rangle$, $|\Sigma^+\rangle=-|1,1\rangle$, $|\Xi^-\rangle=-|\tfrac12,-\tfrac12\rangle$, and $+1$ for all other particles. `MBIsospinState`, `MBIsospinMatrix`, and `MBToIsospin` also accept a list of channels instead of $S$ and $Q$, for example `MBIsospinState[{{S[1], -S[1]}, {S[2], S[2]}, {-S[1], S[1]}}, 0]` for $\pi\pi$ with $I=0$.
+
 The vertex factors can be written as Julia functions. This creates one text file for each model (`WT.txt`, `Born.txt`, `b0DF.txt`, `b14.txt`, `b58.txt`, `c13.txt`) in the folder `Output/VertexFactor/` of the package; do not edit these files by hand:
 
 ```mathematica
