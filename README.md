@@ -6,7 +6,7 @@ A Mathematica package for meson-baryon scattering, $MB\to MB$, in SU(3) chiral p
 
 - Sections 1–6: **from the original Lagrangian to the Lagrangian needed for $2\to2$ scattering** (derivation in `Notebooks/1_Lagrangian/MB_Lag.nb`)
 - Sections 7–11: **how to use the package**
-- Design of the export from the Lagrangian to FeynRules (flavor sums and the spinor chain $\bar B\cdot\Gamma\cdot B$): [web page](https://zejianzhuang-uv.github.io/MBChPT/docs/design.html), PDF in [English](docs/FeynRules_export_design_en.pdf) and [Chinese](docs/FeynRules_export_design_zh.pdf)
+- Design of the package, from the Lagrangian to FeynRules and from the vertex factors to Julia: [web page](https://zejianzhuang-uv.github.io/MBChPT/docs/design.html), [PDF](docs/MBChPT_design.pdf)
 
 ## 1. Original Lagrangian
 

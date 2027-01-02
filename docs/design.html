@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exporting the Lagrangian to FeynRules</title>
+<title>The design of MBChPT</title>
 <script>
 window.MathJax = {
   tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
@@ -69,16 +69,18 @@ svg .l{fill:none;stroke-width:2.2}svg .cr{stroke:var(--red)}svg .cb{stroke:var(-
 .steps>li:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-27px;line-height:26px;color:var(--ink2)}.steps>li.must{border:2px solid var(--red)}
 .steps p{margin:4px 0}.steps b{font-family:var(--sans)}.steps mjx-container[display="true"]{margin:8px 0!important}
 pre{background:var(--wash);padding:14px 16px;border-radius:4px;overflow-x:auto;font-size:14px;line-height:1.6;margin:10px 0}.tw{overflow-x:auto}
+.part{font-size:1.35em;font-weight:700;margin:2.2em 0 .4em;padding-bottom:.3em;border-bottom:2px solid currentColor}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-<h1>Exporting the Lagrangian to FeynRules</h1>
-<div class="sub">Flavor sums and the spinor chain \(\bar B\cdot\Gamma\cdot B\)</div>
-<div class="meta"><a href="index.html">MBChPT documentation</a> · 2027-01-01 · PDF: <a href="FeynRules_export_design_en.pdf">download</a></div>
+<h1>The design of MBChPT</h1>
+<div class="sub">I. From the Lagrangian to FeynRules · II. From the vertex factors to Julia</div>
+<div class="meta"><a href="index.html">MBChPT documentation</a> · 2027-01-02 · PDF: <a href="MBChPT_design.pdf">download</a></div>
 </div></header>
 <div class="wrap">
-<nav class="toc"><b>Contents</b><ol><li><a href="#s1">1　The problem</a></li><li><a href="#s2">2　The steps</a></li><li><a href="#s3">3　\(\bar B\) and \(B\) in different traces</a></li><li><a href="#s4">4　How \(\bar B\cdot\Gamma\cdot B\) is guaranteed</a></li><li><a href="#s5">5　Checks</a></li></ol></nav>
+<nav class="toc"><b>Contents</b><ol><li><b>Part I　Lagrangian → FeynRules</b></li><li><a href="#s1">1　The problem</a></li><li><a href="#s2">2　The steps</a></li><li><a href="#s3">3　\(\bar B\) and \(B\) in different traces</a></li><li><a href="#s4">4　How \(\bar B\cdot\Gamma\cdot B\) is guaranteed</a></li><li><a href="#s5">5　Checks</a></li><li><b>Part II　Vertex factors → Julia</b></li><li><a href="#s6">6　The problem</a></li><li><a href="#s7">7　The steps</a></li><li><a href="#s8">8　How the zero elements are skipped</a></li><li><a href="#s9">9　Files and units</a></li><li><a href="#s10">10　Checks</a></li></ol></nav>
+<p class="part">Part I　From the Lagrangian to FeynRules: flavor sums and the spinor chain \(\bar B\cdot\Gamma\cdot B\)</p>
 <h2 id="s1">1　The problem</h2>
 <p>In the derivation of the Lagrangian, the <code>.</code> inside a trace stands for two products at once: the product of \(3\times3\) flavor matrices, and the product of spinors and \(\gamma\) matrices. In FeynRules, <code>.</code> means only the second one. The export therefore separates them:</p>
 <ul><li><b>Flavor indices</b> are written as an explicit <code>Sum</code>, each index running from 1 to 3.</li>
@@ -108,6 +110,37 @@ pre{background:var(--wash);padding:14px 16px;border-radius:4px;overflow-x:auto;f
 <h2 id="s5">5　Checks</h2>
 <ul><li><code>Tests/Lagrangian.wlt</code> tests every case in the table. It also checks that every chain in the two exported files has the form \(\bar B\cdot\Gamma\cdot B\).</li>
 <li>With step 5 in place, the two exported files are byte-identical to the earlier ones, so the existing models and amplitudes are not affected.</li></ul>
+<p class="part">Part II　From the vertex factors to Julia functions</p>
+<h2 id="s6">6　The problem</h2>
+<p><code>MBVertexFactor</code> gives the vertex factors \(C_{ij}\) for all pairs of channels, as symbolic matrices that contain the low-energy constants (LECs) and masses. To use them in Julia, they are written as functions, with these requirements:</p>
+<ul><li><b>The coefficients are those of the Feynman rules.</b> They are not rescaled, and the structures are not rewritten. The \(b_5\)–\(b_8\) terms, for example, keep their four structures.</li>
+<li><b>Easy to read and change.</b> There is one assignment for each element, with the channel as a comment. Elements that are zero are not written.</li>
+<li><b>Easy to use in other code.</b> The types of the function arguments are defined elsewhere, so the functions are first written to <code>.txt</code> files without their headers. The headers are added when the <code>.jl</code> files are written.</li></ul>
+<h2 id="s7">7　The steps</h2>
+<p>The example is a \(b_5\)–\(b_8\) element. Steps 1–5 are done by <code>MBExportVertexFactor[]</code>, step 6 by <code>WTToJulia</code>, <code>b58ToJulia</code>, etc. The code is in <code>Kernel/ExportJulia.wl</code>.</p>
+<ol class="steps"><li><b>1. Calculate the coefficients</b><p>\(C_{ij}\) for each \((S,Q)\) or \((S,Q,I)\); in the isospin basis \(R^TCR\), with one mass for each multiplet. For \(S=-1\), \(I=0\), \(\bar KN\to\pi\Sigma\), structure \(k=1\), \(\gamma\cdot k_1\,(p_2\cdot k_2)\):</p>\[C_{21}=2\sqrt6\,(b_6-b_7)\]</li><li class=must><b>2. Skip the zero elements</b><p>An element that simplifies to exactly 0 produces no line. See <a href="#s8">Section 8</a>.</p></li><li><b>3. Write as Julia code</b><p>Simplify, factor, or collect in the LECs; the shortest form is used: <code>2sqrt(6)*(b6 - b7)</code></p></li><li><b>4. Group and label</b><p>By \(k\) (structure or exchanged baryon), then by initial channel; the final channel is the comment.</p><pre># ---- k = 1: (γ⋅k₁) (p₂⋅k₂) ----
+# K̄N →
+C[2,1,1] = 2sqrt(6)*(b6 - b7)  # πΣ</pre></li><li><b>5. Write the <code>.txt</code> file</b><p>Only the function bodies. Units are converted once, in <code>return</code>.</p><pre># b58_Sm1I0
+(; b5, b6, b7, b8, m0) = LECs
+C = zeros(Float64, (4, 4, 4))
+...
+return (C ./ m0) .* 1e-3</pre></li><li><b>6. Write the <code>.jl</code> file</b><p><code>b58ToJulia[dir]</code> etc. add the header and <code>end</code>, without a new calculation.</p><pre>function b58_Sm1I0(LECs::MesonBaryonLECs)
+    ...
+end</pre></li></ol>
+<h2 id="s8">8　How the zero elements are skipped</h2>
+<p>Each element is tested before it is written:</p>
+<pre>If[Simplify[c] === 0, Nothing, "C[i,j] = ..."]</pre>
+<ul><li><b>The test is symbolic, not numerical.</b> An element is skipped only if it simplifies to exactly 0, so a small coefficient is never lost.</li>
+<li><b>Skipping.</b> <code>Nothing</code> disappears from a Mathematica list, so no empty line is left.</li>
+<li><b>Headings are skipped too.</b> An initial channel without nonzero elements gets no heading, and a \(k\) whose matrix is zero is left out.</li>
+<li><b>In Julia, every element that is not written is 0</b>, because each function starts with <code>C = zeros(...)</code>. With an <code>undef</code> array, these elements would have arbitrary values.</li>
+<li><b>A missed zero does no harm.</b> If <code>Simplify</code> does not recognize that an expression is 0, there is one more line, and its value is still 0 (up to rounding).</li></ul>
+<h2 id="s9">9　Files and units</h2>
+<div class="tw"><table><tr><th>File</th><th>Array</th><th>\(k\)</th><th>Returned value</th></tr><tr><td><code>WT</code></td><td><code>C[i,j]</code></td><td></td><td><code>C</code></td></tr><tr><td><code>Born</code></td><td><code>C[i,j,k]</code> (s and u channel separately)</td><td>exchanged baryon</td><td><code>C</code></td></tr><tr><td><code>b0DF</code>, <code>b14</code>, <code>c13</code></td><td><code>C[i,j]</code></td><td></td><td><code>C .* 1e-3</code></td></tr><tr><td><code>b58</code></td><td><code>C[i,j,k]</code></td><td>four structures</td><td><code>(C ./ m0) .* 1e-3</code></td></tr></table></div>
+<p>Here \(i\) is the initial and \(j\) the final channel. The LECs are given in GeV⁻¹, and the factor <code>1e-3</code> converts them to MeV⁻¹. For \(b_5\)–\(b_8\) the input is \(m_0b_i\), so the result is also divided by \(m_0\) (in MeV). The function names consist of the interaction and the channels: <code>b14_S0I12</code> has \(S=0\), \(I=1/2\), and <code>Sm1Q0</code> means \(S=-1\), \(Q=0\).</p>
+<h2 id="s10">10　Checks</h2>
+<ul><li>\(\pi^+p\) and \(K^+\Sigma^+\) (<code>S0Q2</code>) are pure \(I=3/2\) states. With isospin-averaged masses, <code>S0I32</code> is exactly equal to <code>S0Q2</code> for all six interactions.</li>
+<li>Julia parses all <code>.jl</code> files. Each has 7 functions, and <code>Born.jl</code> has 14.</li></ul>
 </div>
 </body>
 </html>
